@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Активный индикатор нижней навигации -->
+    <style name="WorkModeActiveIndicator"
+        parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
+        <item name="android:color">@color/brand_yellow</item>
+    </style>
+
+    <!-- Сегментированная кнопка в духе командной панели 1С -->
+    <style name="Widget.SmartWH.SegmentButton"
+        parent="Widget.MaterialComponents.Button.OutlinedButton">
+        <item name="android:minWidth">0dp</item>
+        <item name="android:minHeight">38dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:paddingStart">8dp</item>
+        <item name="android:paddingTop">6dp</item>
+        <item name="android:paddingEnd">8dp</item>
+        <item name="android:paddingBottom">6dp</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textSize">11sp</item>
+        <item name="android:fontFamily">@font/onest_medium</item>
+        <item name="android:textColor">@color/segment_button_text</item>
+        <item name="backgroundTint">@color/segment_button_background</item>
+        <item name="strokeColor">@color/segment_button_stroke</item>
+        <item name="strokeWidth">1dp</item>
+        <item name="cornerRadius">6dp</item>
+        <item name="iconTint">@color/segment_button_text</item>
+        <item name="iconSize">14dp</item>
+        <item name="iconPadding">4dp</item>
+        <item name="iconGravity">textStart</item>
+        <item name="rippleColor">@color/ripple_yellow</item>
+    </style>
+
+    <!-- Основная кнопка -->
+    <style name="Widget.SmartWH.PrimaryButton"
+        parent="Widget.MaterialComponents.Button">
+        <item name="android:minHeight">48dp</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:fontFamily">@font/onest_semibold</item>
+        <item name="android:textColor">@color/on_brand_yellow</item>
+        <item name="backgroundTint">@color/brand_yellow</item>
+        <item name="cornerRadius">6dp</item>
+        <item name="elevation">0dp</item>
+        <item name="strokeWidth">0dp</item>
+        <item name="rippleColor">@color/ripple_yellow</item>
+    </style>
+
+    <!-- Метка-статус -->
+    <style name="Widget.SmartWH.StatusChip" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:background">@drawable/bg_status_pill</item>
+        <item name="android:paddingStart">8dp</item>
+        <item name="android:paddingTop">4dp</item>
+        <item name="android:paddingEnd">8dp</item>
+        <item name="android:paddingBottom">4dp</item>
+        <item name="android:fontFamily">@font/onest_semibold</item>
+        <item name="android:textSize">11sp</item>
+        <item name="android:maxLines">1</item>
+    </style>
+
+    <!-- Заголовок раздела формы -->
+    <style name="TextAppearance.SmartWH.SectionHeader"
+        parent="TextAppearance.MaterialComponents.Subtitle1">
+        <item name="android:textSize">13sp</item>
+        <item name="android:fontFamily">@font/onest_semibold</item>
+        <item name="android:textColor">@color/text_primary</item>
+    </style>
+
+    <!-- Пояснение -->
+    <style name="TextAppearance.SmartWH.Caption"
+        parent="TextAppearance.MaterialComponents.Caption">
+        <item name="android:textSize">12sp</item>
+        <item name="android:fontFamily">@font/onest_regular</item>
+        <item name="android:textColor">@color/text_secondary</item>
+    </style>
+
+    <!-- Верхняя форма приложения -->
+    <style name="Theme.SmartWH.BottomSheet"
+        parent="Theme.MaterialComponents.DayNight.BottomSheetDialog">
+        <item name="bottomSheetStyle">@style/Widget.SmartWH.BottomSheet</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@color/panel_surface</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+    </style>
+
+    <style name="Widget.SmartWH.BottomSheet"
+        parent="Widget.MaterialComponents.BottomSheet.Modal">
+        <item name="backgroundTint">@color/app_background</item>
+        <item name="shapeAppearance">@style/ShapeAppearance.SmartWH.BottomSheet</item>
+    </style>
+
+    <style name="ShapeAppearance.SmartWH.BottomSheet"
+        parent="ShapeAppearance.MaterialComponents.LargeComponent">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSizeTopLeft">14dp</item>
+        <item name="cornerSizeTopRight">14dp</item>
+        <item name="cornerSizeBottomLeft">0dp</item>
+        <item name="cornerSizeBottomRight">0dp</item>
+    </style>
+
+</resources>

@@ -1,12 +1,68 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:id="@+id/root"
+    android:id="@+id/mainRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@color/panel_surface"
     android:orientation="vertical">
 
-    <androidx.fragment.app.FragmentContainerView
+    <!-- Шапка приложения -->
+    <LinearLayout
+        android:id="@+id/appHeader"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/panel_surface"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="16dp"
+        android:paddingTop="10dp"
+        android:paddingEnd="16dp"
+        android:paddingBottom="10dp">
+
+        <View
+            android:layout_width="4dp"
+            android:layout_height="26dp"
+            android:background="@drawable/bg_brand_bar"
+            android:importantForAccessibility="no" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="10dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/onest_semibold"
+                android:letterSpacing="0.14"
+                android:text="@string/header_brand"
+                android:textColor="@color/text_secondary"
+                android:textSize="11sp" />
+
+            <TextView
+                android:id="@+id/sectionTitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="1dp"
+                android:fontFamily="@font/onest_bold"
+                android:text="@string/nav_tasks"
+                android:textColor="@color/text_primary"
+                android:textSize="19sp" />
+
+        </LinearLayout>
+
+    </LinearLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/divider" />
+
+    <!-- Содержимое раздела -->
+    <FrameLayout
         android:id="@+id/tasksContainer"
         android:layout_width="match_parent"
         android:layout_height="0dp"
@@ -15,13 +71,21 @@
     <View
         android:layout_width="match_parent"
         android:layout_height="1dp"
-        android:background="?attr/colorOutlineVariant" />
+        android:background="@color/divider" />
 
+    <!-- Навигация по разделам -->
     <com.google.android.material.bottomnavigation.BottomNavigationView
         android:id="@+id/modeNavigation"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="?attr/colorSurface"
+        android:background="@color/panel_surface"
+        app:elevation="0dp"
+        app:itemActiveIndicatorStyle="@style/WorkModeActiveIndicator"
+        app:itemHorizontalTranslationEnabled="false"
+        app:itemIconSize="22dp"
+        app:itemIconTint="@color/work_mode_navigation_tint"
+        app:itemRippleColor="@color/ripple_yellow"
+        app:itemTextColor="@color/work_mode_navigation_tint"
         app:labelVisibilityMode="labeled"
         app:menu="@menu/menu_work_modes" />
 

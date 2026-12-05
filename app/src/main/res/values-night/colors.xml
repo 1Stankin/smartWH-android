@@ -1,14 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="warehouse_primary">#FF9CCBF0</color>
-    <color name="warehouse_on_primary">#FF00344F</color>
-    <color name="warehouse_primary_container">#FF164B6D</color>
-    <color name="warehouse_on_primary_container">#FFD3E4F5</color>
-    <color name="warehouse_secondary">#FFB6C9D8</color>
-    <color name="warehouse_on_secondary">#FF20323F</color>
 
-    <color name="task_card_background">#FF17232E</color>
-    <color name="task_card_stroke">#FF2D4557</color>
-    <color name="status_background">#FF14364D</color>
-    <color name="status_text">#FF9CCBF0</color>
+    <!-- Палитра: тёмная тема -->
+    <color name="app_background">#FF1E1E1E</color>
+    <color name="panel_surface">#FF2A2A2A</color>
+    <color name="card_background">#FF2A2A2A</color>
+    <color name="divider">#FF3A3A3A</color>
+    <color name="text_primary">#FFEAEAEA</color>
+    <color name="text_secondary">#FFB0B0B0</color>
+
+    <!-- Фирменные цвета -->
+    <color name="brand_yellow">#FFF6D000</color>
+    <color name="brand_red">#FFD32F2F</color>
+    <color name="on_brand_yellow">#FF1F1F1F</color>
+    <color name="on_brand_red">#FFFFFFFF</color>
+
+    <!-- Прикладные цвета статусов -->
+    <color name="accent_green">#FF4CAF50</color>
+    <color name="accent_orange">#FFF9A825</color>
+    <color name="accent_red">#FFD32F2F</color>
+    <color name="accent_blue">#FF2196F3</color>
+    <color name="accent_gray">#FF9E9E9E</color>
+
+    <!-- Служебные цвета -->
+    <color name="ripple_yellow">#4DF6D000</color>
+
 </resources>

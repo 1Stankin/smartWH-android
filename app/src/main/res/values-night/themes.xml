@@ -1,3 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Base.Theme.SmartWarehouse" parent="Theme.Material3.DayNight.NoActionBar" />
+
+    <style name="Theme.SmartWH" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+
+        <!-- Акценты -->
+        <item name="colorPrimary">@color/brand_yellow</item>
+        <item name="colorPrimaryVariant">@color/brand_yellow</item>
+        <item name="colorOnPrimary">@color/on_brand_yellow</item>
+
+        <item name="colorSecondary">@color/brand_red</item>
+        <item name="colorSecondaryVariant">@color/brand_red</item>
+        <item name="colorOnSecondary">@color/on_brand_red</item>
+
+        <item name="colorError">@color/brand_red</item>
+        <item name="colorOnError">@color/on_brand_red</item>
+
+        <item name="colorControlActivated">@color/brand_yellow</item>
+        <item name="colorAccent">@color/brand_yellow</item>
+        <item name="android:colorAccent">@color/brand_yellow</item>
+
+        <!-- Поверхности и текст -->
+        <item name="colorSurface">@color/card_background</item>
+        <item name="colorOnSurface">@color/text_primary</item>
+
+        <item name="android:colorBackground">@color/app_background</item>
+        <item name="android:windowBackground">@color/app_background</item>
+
+        <item name="android:textColorPrimary">@color/text_primary</item>
+        <item name="android:textColorSecondary">@color/text_secondary</item>
+
+        <!-- Системные панели -->
+        <item name="android:statusBarColor">@color/panel_surface</item>
+        <item name="android:navigationBarColor">@color/panel_surface</item>
+        <item name="android:windowLightStatusBar">false</item>
+
+        <!-- Нижние формы -->
+        <item name="bottomSheetDialogTheme">@style/Theme.SmartWH.BottomSheet</item>
+
+    </style>
+
 </resources>

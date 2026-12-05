@@ -2,61 +2,109 @@ package com.onestankin.smartWH
 
 import android.os.Bundle
 import androidx.activity.enableEdgeToEdge
-import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
-import com.onestankin.smartWH.data.model.WorkMode
+import androidx.fragment.app.Fragment
 import com.onestankin.smartWH.databinding.ActivityMainBinding
+import com.onestankin.smartWH.ui.settings.SettingsFragment
+import com.onestankin.smartWH.ui.settings.ThemeSettings
 import com.onestankin.smartWH.ui.tasks.TasksFragment
-import com.onestankin.smartWH.ui.tasks.TasksViewModel
 
 class MainActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMainBinding
-    private val viewModel: TasksViewModel by viewModels { TasksViewModel.Factory }
+
+    companion object {
+        private const val KEY_SELECTED_TAB = "selected_tab"
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        enableEdgeToEdge()
+
+        ThemeSettings.applySaved(this)
+
         super.onCreate(savedInstanceState)
+
+        enableEdgeToEdge()
 
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
         ViewCompat.setOnApplyWindowInsetsListener(binding.root) { view, insets ->
-            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+
+            val systemBars = insets.getInsets(
+                WindowInsetsCompat.Type.systemBars()
+            )
+
             view.updatePadding(
                 left = systemBars.left,
                 top = systemBars.top,
                 right = systemBars.right,
-                bottom = systemBars.bottom,
+                bottom = systemBars.bottom
             )
+
             insets
         }
 
+        val selectedTab = savedInstanceState?.getInt(
+            KEY_SELECTED_TAB,
+            R.id.navigation_tasks
+        ) ?: R.id.navigation_tasks
+
         if (savedInstanceState == null) {
-            supportFragmentManager.beginTransaction()
-                .replace(R.id.tasksContainer, TasksFragment())
-                .commit()
+            showSection(TasksFragment())
         }
+
+        binding.modeNavigation.selectedItemId = selectedTab
+        updateSectionTitle(selectedTab)
 
         binding.modeNavigation.setOnItemSelectedListener { item ->
-            val mode = when (item.itemId) {
-                R.id.mode_receiving -> WorkMode.RECEIVING
-                R.id.mode_placement -> WorkMode.PLACEMENT
-                R.id.mode_shipping -> WorkMode.SHIPPING
-                else -> null
+
+            updateSectionTitle(item.itemId)
+
+            when (item.itemId) {
+
+                R.id.navigation_tasks -> {
+                    showSection(TasksFragment())
+                    true
+                }
+
+                R.id.navigation_settings -> {
+                    showSection(SettingsFragment())
+                    true
+                }
+
+                else -> false
             }
-            mode?.let(viewModel::setMode)
-            true
         }
-        binding.modeNavigation.selectedItemId = viewModel.mode.value.menuItemId()
     }
 
-    private fun WorkMode.menuItemId(): Int = when (this) {
-        WorkMode.RECEIVING -> R.id.mode_receiving
-        WorkMode.PLACEMENT -> R.id.mode_placement
-        WorkMode.SHIPPING -> R.id.mode_shipping
+    private fun showSection(fragment: Fragment) {
+        supportFragmentManager.beginTransaction()
+            .replace(
+                R.id.tasksContainer,
+                fragment
+            )
+            .commit()
+    }
+
+    private fun updateSectionTitle(itemId: Int) {
+        binding.sectionTitle.setText(
+            if (itemId == R.id.navigation_settings) {
+                R.string.nav_settings
+            } else {
+                R.string.nav_tasks
+            }
+        )
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        outState.putInt(
+            KEY_SELECTED_TAB,
+            binding.modeNavigation.selectedItemId
+        )
+
+        super.onSaveInstanceState(outState)
     }
 }

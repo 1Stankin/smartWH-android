@@ -10,6 +10,7 @@ import com.onestankin.smartWH.R
 import com.onestankin.smartWH.data.model.WarehouseTask
 import com.onestankin.smartWH.data.model.WorkMode
 import com.onestankin.smartWH.databinding.BottomSheetTaskDetailsBinding
+import com.onestankin.smartWH.ui.common.StatusStyle
 import com.onestankin.smartWH.ui.modes.labelRes
 import java.text.NumberFormat
 
@@ -32,6 +33,8 @@ class TaskDetailsBottomSheet : BottomSheetDialogFragment() {
 
         val args = requireArguments()
         val mode = WorkMode.valueOf(args.getString(ARG_MODE) ?: WorkMode.RECEIVING.name)
+        val status = args.getString(ARG_STATUS).orEmpty()
+        val priority = args.getString(ARG_PRIORITY).orEmpty()
 
         binding.detailsTitle.text = args.getString(ARG_TITLE).orEmpty()
         binding.detailsNumber.text = getString(
@@ -39,11 +42,15 @@ class TaskDetailsBottomSheet : BottomSheetDialogFragment() {
             args.getString(ARG_NUMBER).orEmpty(),
         )
         binding.detailsZone.text = args.getString(ARG_ZONE).orEmpty()
-        binding.detailsStatus.text = args.getString(ARG_STATUS).orEmpty()
-        binding.detailsPriority.text = args.getString(ARG_PRIORITY).orEmpty()
+        binding.detailsStatus.text = status
+        binding.detailsPriority.text = priority
         binding.detailsItems.text = NumberFormat.getIntegerInstance().format(args.getInt(ARG_ITEMS))
         binding.detailsMode.text = getString(mode.labelRes())
         binding.detailsDescription.text = args.getString(ARG_DESCRIPTION).orEmpty()
+
+        StatusStyle.applyStatusChip(binding.detailsStatus, status)
+        StatusStyle.applyPriority(binding.detailsPriority, priority)
+
         binding.closeButton.setOnClickListener { dismiss() }
     }
 

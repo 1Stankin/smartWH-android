@@ -1,7 +1,13 @@
 <resources>
     <string name="app_name">Smart Warehouse</string>
-    <string name="tasks_title">Задания</string>
-    <string name="tasks_subtitle">Выберите задание, чтобы посмотреть детали</string>
+    <string name="header_brand">SMART WAREHOUSE</string>
+    <string name="nav_tasks">Задания</string>
+    <string name="nav_settings">Настройки</string>
+
+    <!-- Экран заданий -->
+    <string name="tasks_mode_label">Режим работы</string>
+    <string name="tasks_table_header">ЗАДАНИЕ</string>
+    <string name="tasks_total">Всего: %1$d</string>
     <string name="mode_receiving">Приёмка</string>
     <string name="mode_placement">Размещение</string>
     <string name="mode_shipping">Отгрузка</string>
@@ -11,11 +17,25 @@
     <string name="retry">Повторить</string>
     <string name="items_short">%1$d поз.</string>
     <string name="task_number_format">№ %1$s</string>
+
+    <!-- Карточка задания -->
     <string name="label_zone">Зона</string>
-    <string name="label_status">Статус</string>
     <string name="label_priority">Приоритет</string>
     <string name="label_items">Позиций</string>
     <string name="label_mode">Режим</string>
-    <string name="label_description">Описание</string>
+    <string name="details_info_section">ИНФОРМАЦИЯ</string>
+    <string name="details_description_section">ОПИСАНИЕ</string>
     <string name="close">Закрыть</string>
+
+    <!-- Настройки -->
+    <string name="settings_appearance">Оформление</string>
+    <string name="settings_theme_title">Тема оформления</string>
+    <string name="settings_theme_hint">Применяется ко всему приложению сразу после выбора</string>
+    <string name="settings_theme_light">Светлая</string>
+    <string name="settings_theme_dark">Тёмная</string>
+    <string name="settings_theme_system">Системная</string>
+    <string name="settings_about">О приложении</string>
+    <string name="settings_app_label">Приложение</string>
+    <string name="settings_version_label">Версия</string>
+    <string name="settings_footer">Smart Warehouse · управление складскими заданиями</string>
 </resources>
