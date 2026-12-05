@@ -4,10 +4,12 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Toast
 import androidx.fragment.app.Fragment
 import com.onestankin.smartWH.BuildConfig
 import com.onestankin.smartWH.MainActivity
 import com.onestankin.smartWH.R
+import com.onestankin.smartWH.data.remote.ServerConfig
 import com.onestankin.smartWH.databinding.FragmentSettingsBinding
 import com.onestankin.smartWH.ui.common.SegmentSwitchAnimator
 
@@ -41,6 +43,27 @@ class SettingsFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
 
         binding.versionValue.text = BuildConfig.VERSION_NAME
+
+        binding.serverUrlInput.setText(ServerConfig.baseUrl)
+
+        binding.saveServerButton.setOnClickListener {
+            val raw = binding.serverUrlInput.text?.toString().orEmpty().trim()
+
+            if (!ServerConfig.isValid(raw)) {
+                binding.serverUrlLayout.error = getString(R.string.settings_server_invalid)
+                return@setOnClickListener
+            }
+
+            binding.serverUrlLayout.error = null
+            ServerConfig.baseUrl = raw
+            binding.serverUrlInput.setText(ServerConfig.baseUrl)
+
+            Toast.makeText(
+                requireContext(),
+                R.string.settings_server_saved,
+                Toast.LENGTH_SHORT
+            ).show()
+        }
 
         themeSwitchAnimator = SegmentSwitchAnimator(
             binding.themeIndicator,

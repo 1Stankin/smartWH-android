@@ -1,5 +1,6 @@
 package com.onestankin.smartWH.ui.tasks
 
+import android.content.Intent
 import android.os.Bundle
 import android.view.HapticFeedbackConstants
 import android.view.LayoutInflater
@@ -18,7 +19,7 @@ import com.onestankin.smartWH.data.model.TaskType
 import com.onestankin.smartWH.data.model.WarehouseTask
 import com.onestankin.smartWH.databinding.FragmentTasksBinding
 import com.onestankin.smartWH.ui.common.SegmentSwitchAnimator
-import com.onestankin.smartWH.ui.details.TaskDetailsBottomSheet
+import com.onestankin.smartWH.ui.voice.VoiceQueryActivity
 import kotlinx.coroutines.launch
 
 class TasksFragment : Fragment() {
@@ -74,6 +75,10 @@ class TasksFragment : Fragment() {
 
         binding.retryButton.setOnClickListener {
             viewModel.retry()
+        }
+
+        binding.voiceButton.setOnClickListener {
+            startActivity(Intent(requireContext(), VoiceQueryActivity::class.java))
         }
 
         // Свайп влево/вправо переключает тип задания на соседний.
@@ -168,9 +173,13 @@ class TasksFragment : Fragment() {
     }
 
     private fun showTaskDetails(task: WarehouseTask) {
-        TaskDetailsBottomSheet
-            .newInstance(task)
-            .show(parentFragmentManager, "task_details")
+        TaskActivity.start(requireContext(), task)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // После выполнения задания возвращаемся к актуальному списку.
+        viewModel.retry()
     }
 
     override fun onDestroyView() {

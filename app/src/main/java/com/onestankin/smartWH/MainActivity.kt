@@ -187,6 +187,13 @@ class MainActivity : AppCompatActivity() {
                 R.string.nav_tasks
             }
         )
+        binding.sectionSubtitle.setText(
+            if (itemId == R.id.navigation_settings) {
+                R.string.header_subtitle_settings
+            } else {
+                R.string.header_subtitle_tasks
+            }
+        )
     }
 
     override fun onSaveInstanceState(outState: Bundle) {

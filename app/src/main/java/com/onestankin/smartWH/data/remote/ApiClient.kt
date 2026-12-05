@@ -1,26 +1,45 @@
 package com.onestankin.smartWH.data.remote
 
-import com.onestankin.smartWH.BuildConfig
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 
 /**
- * Единственный Retrofit-клиент приложения.
- * Создаётся лениво при первом обращении к API.
+ * Retrofit-клиент с адресом из [ServerConfig]. При смене адреса
+ * в настройках кэш сбрасывается через [invalidate].
  */
 object ApiClient {
-    private val retrofit: Retrofit by lazy {
-        Retrofit.Builder()
-            .baseUrl(BuildConfig.API_BASE_URL.withTrailingSlash())
-            .addConverterFactory(GsonConverterFactory.create())
-            .build()
+
+    @Volatile
+    private var cachedUrl: String? = null
+
+    @Volatile
+    private var cachedApi: WarehouseApi? = null
+
+    val warehouseApi: WarehouseApi
+        get() {
+            val url = ServerConfig.baseUrl
+            cachedApi?.let { if (cachedUrl == url) return it }
+
+            synchronized(this) {
+                val current = cachedApi
+                if (current != null && cachedUrl == url) return current
+
+                val api = Retrofit.Builder()
+                    .baseUrl(url)
+                    .addConverterFactory(GsonConverterFactory.create())
+                    .build()
+                    .create(WarehouseApi::class.java)
+
+                cachedUrl = url
+                cachedApi = api
+                return api
+            }
+        }
+
+    fun invalidate() {
+        synchronized(this) {
+            cachedUrl = null
+            cachedApi = null
+        }
     }
-
-    val warehouseApi: WarehouseApi by lazy { retrofit.create(WarehouseApi::class.java) }
 }
-
-/**
- * Retrofit требует, чтобы baseUrl заканчивался на "/",
- * иначе бросает IllegalArgumentException при создании клиента
- */
-private fun String.withTrailingSlash(): String = if (endsWith("/")) this else "$this/"

@@ -1,7 +1,6 @@
 package com.onestankin.smartWH.di
 
-import com.onestankin.smartWH.BuildConfig
-import com.onestankin.smartWH.data.remote.ApiClient
+import com.onestankin.smartWH.data.remote.ServerConfig
 import com.onestankin.smartWH.data.repository.DemoTaskRepository
 import com.onestankin.smartWH.data.repository.RemoteTaskRepository
 import com.onestankin.smartWH.data.repository.TaskRepository
@@ -9,13 +8,12 @@ import com.onestankin.smartWH.data.repository.TaskRepository
 /**
  * Ручная сборка зависимостей.
  *
- * Пока URL остаётся демонстрационным (example.com), приложение работает
- * на локальных демо-данных. Если собрать с реальным API_BASE_URL,
- * подключается RemoteTaskRepository и данные идут с бэкенда.
+ * Пока адрес остаётся демонстрационным (example.com), приложение работает
+ * на локальных демо-данных. Как только в настройках указан реальный сервер,
+ * используется RemoteTaskRepository.
  */
 class AppContainer {
-    private val usesDemoData = BuildConfig.API_BASE_URL.startsWith("https://example.com")
 
-    val taskRepository: TaskRepository =
-        if (usesDemoData) DemoTaskRepository() else RemoteTaskRepository(ApiClient.warehouseApi)
+    val taskRepository: TaskRepository
+        get() = if (ServerConfig.isDemo) DemoTaskRepository() else RemoteTaskRepository()
 }

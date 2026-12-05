@@ -1,8 +1,10 @@
 <resources>
     <string name="app_name">Smart Warehouse</string>
     <string name="header_brand">SMART WAREHOUSE</string>
-    <string name="nav_tasks">Задания</string>
+<string name="nav_tasks">Задания</string>
     <string name="nav_settings">Настройки</string>
+    <string name="header_subtitle_tasks">Что нужно сделать на складе</string>
+    <string name="header_subtitle_settings">Настройки приложения</string>
 
     <!-- Экран заданий -->
     <string name="tasks_mode_label">Режим работы</string>
@@ -12,7 +14,7 @@
     <string name="type_move">Перемещение</string>
     <string name="type_pick">Отбор</string>
     <string name="loading_tasks">Загрузка заданий…</string>
-    <string name="empty_tasks">Для этого режима пока нет заданий</string>
+    <string name="empty_tasks">Пока нет заданий. Выберите режим выше — и новые задания появятся здесь.</string>
     <string name="error_tasks">Не удалось загрузить задания</string>
     <string name="retry">Повторить</string>
     <string name="items_short">%1$d %2$s</string>
@@ -27,8 +29,60 @@
     <string name="details_created">Создано: %1$s</string>
     <string name="close">Закрыть</string>
 
+    <!-- Экран выполнения задания -->
+    <string name="task_screen_title">Задание</string>
+    <string name="task_plan_qty">План</string>
+    <string name="task_actual_qty">Фактически</string>
+    <string name="task_barcode">Штрихкод товара</string>
+    <string name="task_barcode_optional">Штрихкод (необязательно)</string>
+    <string name="task_scan_product">Сканировать код</string>
+    <string name="task_scan_hint">Наведите камеру на штрихкод или QR-код товара</string>
+    <string name="task_code_required">Для отбора нужно отсканировать штрихкод товара</string>
+    <string name="task_qty_invalid">Количество должно быть от 1 до %1$d</string>
+    <string name="task_success">Задание выполнено</string>
+    <string name="task_already_processed">Задание уже выполнено или отменено</string>
+    <string name="task_processing">Подтверждаем…</string>
+    <string name="task_confirm">Подтвердить</string>
+    <string name="task_back">Назад</string>
+    <string name="task_no_server">Сервер недоступен</string>
+    <string name="task_type_label">Операция</string>
+    <string name="task_cell_label">Ячейка</string>
+
+    <!-- Голосовой запрос -->
+    <string name="voice_title">Остатки голосом</string>
+    <string name="voice_prompt">Скажите: «Остатки в ячейке А-1-1»</string>
+    <string name="voice_say">Сказать</string>
+    <string name="voice_listening">Слушаю… Говорите адрес ячейки</string>
+    <string name="voice_hearing">Слышу вас…</string>
+    <string name="voice_processing">Распознаю…</string>
+    <string name="voice_stop">Остановить</string>
+    <string name="voice_stopped">Запись остановлена</string>
+    <string name="voice_no_recognizer">На устройстве нет сервиса распознавания речи. Установите «Google» или «Речь Google» и проверьте интернет.</string>
+    <string name="voice_error_no_speech">Речь не распознана. Нажмите «Сказать» и произнесите адрес, например «А-один-один».</string>
+    <string name="voice_error_network">Распознавание требует сети. Проверьте подключение и повторите.</string>
+    <string name="voice_error_busy">Распознаватель занят. Подождите секунду и повторите.</string>
+    <string name="voice_error_audio">Микрофон недоступен. Закройте другие приложения, которые его используют.</string>
+    <string name="voice_recognized_address">Распознан адрес: %1$s</string>
+    <string name="voice_not_recognized">Не удалось распознать адрес. Скажите: «Остатки в ячейке А-1-1».</string>
+    <string name="voice_address_not_found">Ячейка %1$s не найдена</string>
+    <string name="voice_empty_cell">Ячейка %1$s пуста</string>
+    <string name="voice_permission">Нужен доступ к микрофону</string>
+    <string name="voice_results_title">Содержимое ячейки</string>
+    <string name="voice_speak_empty">В ячейке %1$s нет товаров</string>
+    <string name="voice_error">Ошибка: %1$s</string>
+    <string name="voice_open">Остатки голосом</string>
+    <string name="voice_manual_hint">Или введите адрес вручную</string>
+    <string name="voice_show">Показать остатки</string>
+
     <!-- Настройки -->
     <string name="settings_appearance">Оформление</string>
+    <string name="settings_server_section">Подключение</string>
+    <string name="settings_server_title">Адрес сервера</string>
+    <string name="settings_server_hint">Телефон и компьютер должны быть в одной сети. Адрес вида http://192.168.0.10:8000</string>
+    <string name="settings_server_url">Адрес сервера</string>
+    <string name="settings_server_save">Сохранить адрес</string>
+    <string name="settings_server_saved">Адрес сохранён</string>
+    <string name="settings_server_invalid">Укажите корректный HTTP(S)-адрес</string>
     <string name="settings_theme_title">Тема оформления</string>
     <string name="settings_theme_hint">Применяется ко всему приложению сразу после выбора</string>
     <string name="settings_theme_light">Светлая</string>

@@ -2,6 +2,9 @@ package com.onestankin.smartWH.data.repository
 
 import com.onestankin.smartWH.data.model.TaskType
 import com.onestankin.smartWH.data.model.WarehouseTask
+import com.onestankin.smartWH.data.remote.ApiException
+import com.onestankin.smartWH.data.remote.dto.CellStockDto
+import com.onestankin.smartWH.data.remote.dto.ConfirmResponse
 import kotlinx.coroutines.delay
 
 /**
@@ -13,6 +16,19 @@ class DemoTaskRepository : TaskRepository {
         delay(700)
         return tasks.filter { it.type == type }
     }
+
+    override suspend fun confirmTask(
+        id: Long,
+        actualQty: Int,
+        scannedCode: String?,
+    ): ConfirmResponse = throw demoError()
+
+    override suspend fun getCellStock(address: String): CellStockDto = throw demoError()
+
+    private fun demoError() = ApiException(
+        code = "demo_mode",
+        message = "Это демо-режим. Укажите адрес сервера в настройках.",
+    )
 
     private val tasks = listOf(
         WarehouseTask(

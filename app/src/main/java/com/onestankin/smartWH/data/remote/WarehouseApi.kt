@@ -1,7 +1,13 @@
 package com.onestankin.smartWH.data.remote
 
+import com.onestankin.smartWH.data.remote.dto.CellStockDto
+import com.onestankin.smartWH.data.remote.dto.ConfirmRequest
+import com.onestankin.smartWH.data.remote.dto.ConfirmResponse
 import com.onestankin.smartWH.data.remote.dto.TasksResponse
+import retrofit2.http.Body
 import retrofit2.http.GET
+import retrofit2.http.POST
+import retrofit2.http.Path
 import retrofit2.http.Query
 
 /**
@@ -11,14 +17,23 @@ interface WarehouseApi {
 
     /**
      * `GET /tasks?status=&type=` — список заданий, новые сверху.
-     *
-     * @param type тип задания: `place`, `move` или `pick`
-     * @param status фильтр по статусу: `new`, `done`, `cancelled`;
-     *               `null` — без фильтра
      */
     @GET("tasks")
     suspend fun getTasks(
         @Query("type") type: String,
         @Query("status") status: String? = null,
     ): TasksResponse
+
+    /** `POST /tasks/{id}/confirm` — выполнить задание. */
+    @POST("tasks/{id}/confirm")
+    suspend fun confirmTask(
+        @Path("id") id: Long,
+        @Body body: ConfirmRequest,
+    ): ConfirmResponse
+
+    /** `GET /cells/{address}/stock` — товары и количество в ячейке. */
+    @GET("cells/{address}/stock")
+    suspend fun getCellStock(
+        @Path("address") address: String,
+    ): CellStockDto
 }

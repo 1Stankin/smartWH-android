@@ -42,15 +42,25 @@
                 android:textColor="@color/text_secondary"
                 android:textSize="11sp" />
 
-            <TextView
-                android:id="@+id/sectionTitle"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="1dp"
-                android:fontFamily="@font/onest_bold"
-                android:text="@string/nav_tasks"
-                android:textColor="@color/text_primary"
-                android:textSize="19sp" />
+<TextView
+            android:id="@+id/sectionTitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="1dp"
+            android:fontFamily="@font/onest_bold"
+            android:text="@string/nav_tasks"
+            android:textColor="@color/text_primary"
+            android:textSize="19sp" />
+
+<TextView
+            android:id="@+id/sectionSubtitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="1dp"
+            android:fontFamily="@font/onest_regular"
+            android:text="@string/header_subtitle_tasks"
+            android:textColor="@color/text_secondary"
+            android:textSize="12sp" />
 
         </LinearLayout>
 
