@@ -9,6 +9,10 @@
     <color name="text_primary">#FF1F1F1F</color>
     <color name="text_secondary">#FF666666</color>
 
+    <!-- Поверхность сегментированных кнопок -->
+    <color name="segment_background">#FFF7F7F7</color>
+    <color name="segment_stroke">#FFE6E6E6</color>
+
     <!-- Фирменные цвета -->
     <color name="brand_yellow">#FFF6D000</color>
     <color name="brand_red">#FFC62828</color>

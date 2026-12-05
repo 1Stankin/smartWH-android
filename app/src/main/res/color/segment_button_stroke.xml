@@ -4,5 +4,5 @@
         android:state_checked="true"
         android:color="@color/brand_yellow" />
     <item
-        android:color="@color/divider" />
+        android:color="@color/segment_stroke" />
 </selector>
