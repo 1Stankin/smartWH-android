@@ -1,0 +1,12 @@
+<resources>
+    <style name="Base.Theme.SmartWarehouse" parent="Theme.Material3.DayNight.NoActionBar" />
+
+    <style name="Theme.SmartWarehouse" parent="Base.Theme.SmartWarehouse">
+        <item name="colorPrimary">@color/warehouse_primary</item>
+        <item name="colorOnPrimary">@color/warehouse_on_primary</item>
+        <item name="colorPrimaryContainer">@color/warehouse_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/warehouse_on_primary_container</item>
+        <item name="colorSecondary">@color/warehouse_secondary</item>
+        <item name="colorOnSecondary">@color/warehouse_on_secondary</item>
+    </style>
+</resources>

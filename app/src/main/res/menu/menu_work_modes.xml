@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/mode_receiving"
+        android:icon="@drawable/ic_mode_receiving"
+        android:title="@string/mode_receiving" />
+    <item
+        android:id="@+id/mode_placement"
+        android:icon="@drawable/ic_mode_placement"
+        android:title="@string/mode_placement" />
+    <item
+        android:id="@+id/mode_shipping"
+        android:icon="@drawable/ic_mode_shipping"
+        android:title="@string/mode_shipping" />
+</menu>

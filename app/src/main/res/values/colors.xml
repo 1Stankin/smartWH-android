@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="warehouse_primary">#FF1F5F8B</color>
+    <color name="warehouse_on_primary">#FFFFFFFF</color>
+    <color name="warehouse_primary_container">#FFD3E4F5</color>
+    <color name="warehouse_on_primary_container">#FF0B2B42</color>
+    <color name="warehouse_secondary">#FF4E616E</color>
+    <color name="warehouse_on_secondary">#FFFFFFFF</color>
+
+    <color name="task_card_background">#FFFFFFFF</color>
+    <color name="task_card_stroke">#FFD6E2EC</color>
+    <color name="status_background">#FFE3F2FD</color>
+    <color name="status_text">#FF1565C0</color>
+</resources>
