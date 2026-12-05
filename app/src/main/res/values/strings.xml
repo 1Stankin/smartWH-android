@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Smart Warehouse</string>
+    <string name="app_name" translatable="false">SmartWH</string>
     <string name="header_brand">SMART WAREHOUSE</string>
 <string name="nav_tasks">Задания</string>
     <string name="nav_settings">Настройки</string>

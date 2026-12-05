@@ -1,4 +1,4 @@
-# Smart Warehouse Android
+# SmartWH для Android
 
 Мобильное приложение кладовщика для кейса **1С Smart WareHouse** (Hack iN Home 2026).
 Работает с backend `smartWH-backend` (FastAPI + SQLite) по HTTP и использует общие
