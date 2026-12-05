@@ -32,7 +32,11 @@ class TasksViewModel(
     private val _type = MutableStateFlow(TaskType.PLACE)
     val type = _type.asStateFlow()
 
+    private val _isRefreshing = MutableStateFlow(false)
+    val isRefreshing = _isRefreshing.asStateFlow()
+
     private var loadJob: Job? = null
+    private var loadGeneration = 0
 
     init {
         loadTasks()
@@ -66,21 +70,30 @@ class TasksViewModel(
 
     private fun loadTasks() {
         loadJob?.cancel()
+        val generation = ++loadGeneration
+
+        if (!hasVisibleTasks()) {
+            _uiState.value = TasksUiState.Loading
+            _isRefreshing.value = false
+        } else {
+            _isRefreshing.value = true
+        }
+
         loadJob = viewModelScope.launch {
             // Пока на экране есть задания, обновляем список тихо: не подменяем
             // его большой карточкой «Загрузка заданий». Загрузку показываем
             // только если показывать нечего (первый запуск, пустой список, ошибка).
-            if (!hasVisibleTasks()) {
-                _uiState.value = TasksUiState.Loading
-            }
-
-            _uiState.value = try {
-                TasksUiState.Success(repository.getTasks(_type.value))
+            try {
+                _uiState.value = TasksUiState.Success(repository.getTasks(_type.value))
             } catch (exception: CancellationException) {
                 throw exception
             } catch (exception: Exception) {
                 Log.e(TAG, "Не удалось загрузить задания", exception)
-                TasksUiState.Error(exception.message.orEmpty())
+                _uiState.value = TasksUiState.Error(exception.message.orEmpty())
+            } finally {
+                if (generation == loadGeneration) {
+                    _isRefreshing.value = false
+                }
             }
         }
     }

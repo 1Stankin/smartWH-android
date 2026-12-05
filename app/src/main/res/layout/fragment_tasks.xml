@@ -26,18 +26,30 @@
             android:textColor="@color/text_secondary"
             android:textSize="11sp" />
 
-        <com.google.android.material.button.MaterialButtonToggleGroup
-            android:id="@+id/modeGroup"
+        <FrameLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="7dp"
-            app:checkedButton="@id/modePlace"
-            app:selectionRequired="true"
-            app:singleSelection="true">
+            android:background="@drawable/bg_segment_group">
+
+            <View
+                android:id="@+id/modeIndicator"
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:background="@drawable/bg_segment_indicator"
+                android:importantForAccessibility="no" />
+
+            <com.google.android.material.button.MaterialButtonToggleGroup
+                android:id="@+id/modeGroup"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:checkedButton="@id/modePlace"
+                app:selectionRequired="true"
+                app:singleSelection="true">
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/modePlace"
-                style="@style/Widget.SmartWH.SegmentButton"
+                style="@style/Widget.SmartWH.SegmentButtonFlat"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
@@ -48,7 +60,7 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/modeMove"
-                style="@style/Widget.SmartWH.SegmentButton"
+                style="@style/Widget.SmartWH.SegmentButtonFlat"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
@@ -59,7 +71,7 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/modePick"
-                style="@style/Widget.SmartWH.SegmentButton"
+                style="@style/Widget.SmartWH.SegmentButtonFlat"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
@@ -68,9 +80,21 @@
                 android:text="@string/type_pick"
                 app:icon="@drawable/ic_mode_shipping" />
 
-        </com.google.android.material.button.MaterialButtonToggleGroup>
+            </com.google.android.material.button.MaterialButtonToggleGroup>
+
+        </FrameLayout>
 
     </LinearLayout>
+
+    <com.google.android.material.progressindicator.LinearProgressIndicator
+        android:id="@+id/refreshIndicator"
+        android:layout_width="match_parent"
+        android:layout_height="2dp"
+        android:indeterminate="true"
+        android:visibility="invisible"
+        app:indicatorColor="@color/brand_yellow"
+        app:trackColor="@color/divider"
+        app:trackThickness="2dp" />
 
     <View
         android:layout_width="match_parent"

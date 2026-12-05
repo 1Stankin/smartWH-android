@@ -11,11 +11,13 @@ import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.onestankin.smartWH.R
 import com.onestankin.smartWH.data.model.TaskType
 import com.onestankin.smartWH.data.model.WarehouseTask
 import com.onestankin.smartWH.databinding.FragmentTasksBinding
+import com.onestankin.smartWH.ui.common.SegmentSwitchAnimator
 import com.onestankin.smartWH.ui.details.TaskDetailsBottomSheet
 import kotlinx.coroutines.launch
 
@@ -31,6 +33,8 @@ class TasksFragment : Fragment() {
     private val taskAdapter = TaskAdapter { task ->
         showTaskDetails(task)
     }
+
+    private var modeSwitchAnimator: SegmentSwitchAnimator? = null
 
     /**
      * Соответствие кнопок сегментированного переключателя типам заданий.
@@ -61,6 +65,13 @@ class TasksFragment : Fragment() {
 
         binding.tasksRecycler.adapter = taskAdapter
 
+        binding.tasksRecycler.itemAnimator = DefaultItemAnimator().apply {
+            addDuration = 220L
+            removeDuration = 180L
+            moveDuration = 220L
+            changeDuration = 220L
+        }
+
         binding.retryButton.setOnClickListener {
             viewModel.retry()
         }
@@ -68,6 +79,11 @@ class TasksFragment : Fragment() {
         // Свайп влево/вправо переключает тип задания на соседний.
         binding.root.onSwipeLeft = { switchMode(1) }
         binding.root.onSwipeRight = { switchMode(-1) }
+
+        modeSwitchAnimator = SegmentSwitchAnimator(
+            binding.modeIndicator,
+            binding.modeGroup
+        )
 
         binding.modeGroup.addOnButtonCheckedListener { _, checkedId, isChecked ->
             if (!isChecked) return@addOnButtonCheckedListener
@@ -81,6 +97,13 @@ class TasksFragment : Fragment() {
                 launch {
                     viewModel.type.collect { type ->
                         binding.modeGroup.check(modeButtons.getValue(type))
+                    }
+                }
+
+                launch {
+                    viewModel.isRefreshing.collect { refreshing ->
+                        binding.refreshIndicator.visibility =
+                            if (refreshing) View.VISIBLE else View.INVISIBLE
                     }
                 }
 
@@ -123,7 +146,20 @@ class TasksFragment : Fragment() {
             state is TasksUiState.Success
 
         if (state is TasksUiState.Success) {
-            binding.taskCount.text = getString(R.string.tasks_total, tasks.size)
+            val countText = getString(R.string.tasks_total, tasks.size)
+            if (binding.taskCount.text != countText) {
+                binding.taskCount.animate().cancel()
+
+                if (binding.taskCount.text.isNotEmpty()) {
+                    binding.taskCount.alpha = 0.4f
+                    binding.taskCount.animate()
+                        .alpha(1f)
+                        .setDuration(180L)
+                        .start()
+                }
+
+                binding.taskCount.text = countText
+            }
 
             taskAdapter.submitList(tasks) {
                 binding.tasksRecycler.scrollToPosition(0)
@@ -139,6 +175,7 @@ class TasksFragment : Fragment() {
 
     override fun onDestroyView() {
         super.onDestroyView()
+        modeSwitchAnimator = null
         _binding = null
     }
 }

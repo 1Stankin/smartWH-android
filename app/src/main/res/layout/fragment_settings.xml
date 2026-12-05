@@ -52,18 +52,30 @@
                     android:text="@string/settings_theme_hint"
                     android:textAppearance="@style/TextAppearance.SmartWH.Caption" />
 
-                <com.google.android.material.button.MaterialButtonToggleGroup
-                    android:id="@+id/themeGroup"
+                <FrameLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="14dp"
-                    app:checkedButton="@id/themeLight"
-                    app:selectionRequired="true"
-                    app:singleSelection="true">
+                    android:background="@drawable/bg_segment_group">
+
+                    <View
+                        android:id="@+id/themeIndicator"
+                        android:layout_width="0dp"
+                        android:layout_height="1dp"
+                        android:background="@drawable/bg_segment_indicator"
+                        android:importantForAccessibility="no" />
+
+                    <com.google.android.material.button.MaterialButtonToggleGroup
+                        android:id="@+id/themeGroup"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:checkedButton="@id/themeLight"
+                        app:selectionRequired="true"
+                        app:singleSelection="true">
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/themeLight"
-                        style="@style/Widget.SmartWH.SegmentButton"
+                        style="@style/Widget.SmartWH.SegmentButtonFlat"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
@@ -74,7 +86,7 @@
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/themeDark"
-                        style="@style/Widget.SmartWH.SegmentButton"
+                        style="@style/Widget.SmartWH.SegmentButtonFlat"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
@@ -85,7 +97,7 @@
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/themeSystem"
-                        style="@style/Widget.SmartWH.SegmentButton"
+                        style="@style/Widget.SmartWH.SegmentButtonFlat"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
@@ -94,7 +106,9 @@
                         android:text="@string/settings_theme_system"
                         app:icon="@drawable/ic_theme_system" />
 
-                </com.google.android.material.button.MaterialButtonToggleGroup>
+                    </com.google.android.material.button.MaterialButtonToggleGroup>
+
+                </FrameLayout>
 
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>

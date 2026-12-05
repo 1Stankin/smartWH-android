@@ -6,13 +6,18 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.Fragment
 import com.onestankin.smartWH.BuildConfig
+import com.onestankin.smartWH.MainActivity
 import com.onestankin.smartWH.R
 import com.onestankin.smartWH.databinding.FragmentSettingsBinding
+import com.onestankin.smartWH.ui.common.SegmentSwitchAnimator
 
 class SettingsFragment : Fragment() {
 
     private var _binding: FragmentSettingsBinding? = null
     private val binding get() = _binding!!
+
+    private var themeSwitchAnimator: SegmentSwitchAnimator? = null
+    private var pendingThemeApply: Runnable? = null
 
     private val buttonModes = mapOf(
         R.id.themeLight to ThemeSettings.MODE_LIGHT,
@@ -37,6 +42,11 @@ class SettingsFragment : Fragment() {
 
         binding.versionValue.text = BuildConfig.VERSION_NAME
 
+        themeSwitchAnimator = SegmentSwitchAnimator(
+            binding.themeIndicator,
+            binding.themeGroup
+        )
+
         binding.themeGroup.check(
             buttonForMode(ThemeSettings.currentMode(requireContext()))
         )
@@ -52,8 +62,36 @@ class SettingsFragment : Fragment() {
             }
 
             ThemeSettings.save(context, mode)
+            scheduleThemeApply(mode)
+        }
+    }
+
+    /**
+     * Ждёт завершения анимации сегмента, снимает текущий экран
+     * и только затем переключает тему — с кроссфейдом.
+     */
+    private fun scheduleThemeApply(mode: String) {
+        val host = activity as? MainActivity
+
+        if (host == null) {
+            ThemeSettings.apply(mode)
+            return
+        }
+
+        val decorView = host.window.decorView
+        pendingThemeApply?.let { decorView.removeCallbacks(it) }
+
+        val action = Runnable {
+            pendingThemeApply = null
+
+            if (host.isFinishing || host.isDestroyed) return@Runnable
+
+            ThemeTransition.capture(host)
             ThemeSettings.apply(mode)
         }
+
+        pendingThemeApply = action
+        decorView.postDelayed(action, THEME_APPLY_DELAY_MS)
     }
 
     private fun buttonForMode(mode: String): Int = when (mode) {
@@ -64,6 +102,11 @@ class SettingsFragment : Fragment() {
 
     override fun onDestroyView() {
         super.onDestroyView()
+        themeSwitchAnimator = null
         _binding = null
+    }
+
+    private companion object {
+        const val THEME_APPLY_DELAY_MS = 250L
     }
 }

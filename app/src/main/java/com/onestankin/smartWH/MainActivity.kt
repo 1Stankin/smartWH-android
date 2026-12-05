@@ -3,6 +3,8 @@ package com.onestankin.smartWH
 import android.content.res.ColorStateList
 import android.os.Bundle
 import android.view.View
+import android.view.ViewGroup
+import android.view.animation.DecelerateInterpolator
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.activity.enableEdgeToEdge
@@ -10,11 +12,13 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.doOnPreDraw
 import androidx.core.view.updatePadding
 import androidx.fragment.app.Fragment
 import com.onestankin.smartWH.databinding.ActivityMainBinding
 import com.onestankin.smartWH.ui.settings.SettingsFragment
 import com.onestankin.smartWH.ui.settings.ThemeSettings
+import com.onestankin.smartWH.ui.settings.ThemeTransition
 import com.onestankin.smartWH.ui.tasks.TasksFragment
 
 class MainActivity : AppCompatActivity() {
@@ -24,6 +28,7 @@ class MainActivity : AppCompatActivity() {
 
     companion object {
         private const val KEY_SELECTED_TAB = "selected_tab"
+        private const val THEME_CROSSFADE_DURATION = 300L
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -36,6 +41,8 @@ class MainActivity : AppCompatActivity() {
 
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
+
+        showThemeTransitionIfNeeded()
 
         ViewCompat.setOnApplyWindowInsetsListener(binding.root) { view, insets ->
 
@@ -70,6 +77,47 @@ class MainActivity : AppCompatActivity() {
 
         binding.navigationSettings.setOnClickListener {
             selectTab(R.id.navigation_settings)
+        }
+    }
+
+    /**
+     * Сразу в первом кадре кладёт снимок старой темы поверх окна
+     * и плавно растворяет его — без вспышки новой темы.
+     */
+    private fun showThemeTransitionIfNeeded() {
+        val snapshot = ThemeTransition.consume() ?: return
+        val decor = window.decorView as? ViewGroup
+
+        if (decor == null) {
+            snapshot.recycle()
+            return
+        }
+
+        val overlay = ImageView(this).apply {
+            setImageBitmap(snapshot)
+            scaleType = ImageView.ScaleType.FIT_XY
+            isClickable = true
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+        }
+
+        decor.addView(
+            overlay,
+            ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT
+            )
+        )
+
+        overlay.doOnPreDraw {
+            overlay.animate()
+                .alpha(0f)
+                .setDuration(THEME_CROSSFADE_DURATION)
+                .setInterpolator(DecelerateInterpolator())
+                .withEndAction {
+                    decor.removeView(overlay)
+                    snapshot.recycle()
+                }
+                .start()
         }
     }
 
