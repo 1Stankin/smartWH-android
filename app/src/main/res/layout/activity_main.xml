@@ -74,19 +74,94 @@
         android:background="@color/divider" />
 
     <!-- Навигация по разделам -->
-    <com.google.android.material.bottomnavigation.BottomNavigationView
-        android:id="@+id/modeNavigation"
+    <LinearLayout
+        android:id="@+id/bottomBar"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="56dp"
         android:background="@color/panel_surface"
-        app:elevation="0dp"
-        app:itemActiveIndicatorStyle="@style/WorkModeActiveIndicator"
-        app:itemHorizontalTranslationEnabled="false"
-        app:itemIconSize="22dp"
-        app:itemIconTint="@color/work_mode_navigation_tint"
-        app:itemRippleColor="@color/ripple_yellow"
-        app:itemTextColor="@color/work_mode_navigation_tint"
-        app:labelVisibilityMode="labeled"
-        app:menu="@menu/menu_work_modes" />
+        android:orientation="horizontal">
+
+        <LinearLayout
+            android:id="@+id/navigation_tasks"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="?attr/selectableItemBackground"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:orientation="vertical">
+
+            <View
+                android:id="@+id/nav_tasks_indicator"
+                android:layout_width="32dp"
+                android:layout_height="2dp"
+                android:background="@color/brand_yellow" />
+
+            <ImageView
+                android:id="@+id/nav_tasks_icon"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:layout_marginTop="4dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_nav_tasks"
+                app:tint="@color/text_primary" />
+
+            <TextView
+                android:id="@+id/nav_tasks_label"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:fontFamily="@font/onest_medium"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:text="@string/nav_tasks"
+                android:textColor="@color/text_primary"
+                android:textSize="12sp" />
+
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/navigation_settings"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="?attr/selectableItemBackground"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:orientation="vertical">
+
+            <View
+                android:id="@+id/nav_settings_indicator"
+                android:layout_width="32dp"
+                android:layout_height="2dp"
+                android:background="@color/brand_yellow"
+                android:visibility="invisible" />
+
+            <ImageView
+                android:id="@+id/nav_settings_icon"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:layout_marginTop="4dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_nav_settings"
+                app:tint="@color/text_secondary" />
+
+            <TextView
+                android:id="@+id/nav_settings_label"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:fontFamily="@font/onest_medium"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:text="@string/nav_settings"
+                android:textColor="@color/text_secondary"
+                android:textSize="12sp" />
+
+        </LinearLayout>
+
+    </LinearLayout>
 
 </LinearLayout>

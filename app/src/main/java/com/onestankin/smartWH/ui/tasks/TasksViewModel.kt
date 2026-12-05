@@ -43,6 +43,17 @@ class TasksViewModel(
         loadTasks()
     }
 
+    fun shiftMode(offset: Int): Boolean {
+        val modes = WorkMode.entries
+        val currentIndex = modes.indexOf(_mode.value)
+        val targetIndex = (currentIndex + offset).coerceIn(0, modes.lastIndex)
+
+        if (targetIndex == currentIndex) return false
+
+        setMode(modes[targetIndex])
+        return true
+    }
+
     fun retry() {
         loadTasks()
     }

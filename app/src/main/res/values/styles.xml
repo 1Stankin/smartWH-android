@@ -5,6 +5,22 @@
     <style name="WorkModeActiveIndicator"
         parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
         <item name="android:color">@color/brand_yellow</item>
+        <item name="android:width">52dp</item>
+        <item name="android:height">26dp</item>
+        <item name="expandedHeight">26dp</item>
+    </style>
+
+    <!-- Подписи компактной нижней навигации -->
+    <style name="TextAppearance.SmartWH.NavLabelActive"
+        parent="TextAppearance.MaterialComponents.Caption">
+        <item name="android:textSize">11sp</item>
+        <item name="android:fontFamily">@font/onest_semibold</item>
+    </style>
+
+    <style name="TextAppearance.SmartWH.NavLabelInactive"
+        parent="TextAppearance.MaterialComponents.Caption">
+        <item name="android:textSize">11sp</item>
+        <item name="android:fontFamily">@font/onest_medium</item>
     </style>
 
     <!-- Сегментированная кнопка в духе командной панели 1С -->

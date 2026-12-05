@@ -1,6 +1,7 @@
 package com.onestankin.smartWH.ui.tasks
 
 import android.os.Bundle
+import android.view.HapticFeedbackConstants
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -60,6 +61,9 @@ class TasksFragment : Fragment() {
             viewModel.retry()
         }
 
+        binding.root.onSwipeLeft = { switchMode(1) }
+        binding.root.onSwipeRight = { switchMode(-1) }
+
         binding.modeGroup.addOnButtonCheckedListener { _, checkedId, isChecked ->
             if (!isChecked) return@addOnButtonCheckedListener
             buttonModes[checkedId]?.let(viewModel::setMode)
@@ -77,6 +81,12 @@ class TasksFragment : Fragment() {
 
                 viewModel.uiState.collect(::render)
             }
+        }
+    }
+
+    private fun switchMode(offset: Int) {
+        if (viewModel.shiftMode(offset)) {
+            binding.root.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
         }
     }
 

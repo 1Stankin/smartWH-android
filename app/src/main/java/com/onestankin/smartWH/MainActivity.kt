@@ -1,8 +1,13 @@
 package com.onestankin.smartWH
 
+import android.content.res.ColorStateList
 import android.os.Bundle
+import android.view.View
+import android.widget.ImageView
+import android.widget.TextView
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
@@ -15,6 +20,7 @@ import com.onestankin.smartWH.ui.tasks.TasksFragment
 class MainActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMainBinding
+    private var selectedTab = R.id.navigation_tasks
 
     companion object {
         private const val KEY_SELECTED_TAB = "selected_tab"
@@ -47,38 +53,40 @@ class MainActivity : AppCompatActivity() {
             insets
         }
 
-        val selectedTab = savedInstanceState?.getInt(
+        selectedTab = savedInstanceState?.getInt(
             KEY_SELECTED_TAB,
             R.id.navigation_tasks
         ) ?: R.id.navigation_tasks
 
         if (savedInstanceState == null) {
-            showSection(TasksFragment())
+            showSection(fragmentFor(selectedTab))
         }
 
-        binding.modeNavigation.selectedItemId = selectedTab
-        updateSectionTitle(selectedTab)
+        applySelectedTab(selectedTab)
 
-        binding.modeNavigation.setOnItemSelectedListener { item ->
+        binding.navigationTasks.setOnClickListener {
+            selectTab(R.id.navigation_tasks)
+        }
 
-            updateSectionTitle(item.itemId)
-
-            when (item.itemId) {
-
-                R.id.navigation_tasks -> {
-                    showSection(TasksFragment())
-                    true
-                }
-
-                R.id.navigation_settings -> {
-                    showSection(SettingsFragment())
-                    true
-                }
-
-                else -> false
-            }
+        binding.navigationSettings.setOnClickListener {
+            selectTab(R.id.navigation_settings)
         }
     }
+
+    private fun selectTab(itemId: Int) {
+        if (selectedTab == itemId) return
+
+        selectedTab = itemId
+        applySelectedTab(itemId)
+        showSection(fragmentFor(itemId))
+    }
+
+    private fun fragmentFor(itemId: Int): Fragment =
+        if (itemId == R.id.navigation_settings) {
+            SettingsFragment()
+        } else {
+            TasksFragment()
+        }
 
     private fun showSection(fragment: Fragment) {
         supportFragmentManager.beginTransaction()
@@ -87,6 +95,40 @@ class MainActivity : AppCompatActivity() {
                 fragment
             )
             .commit()
+    }
+
+    private fun applySelectedTab(itemId: Int) {
+        updateSectionTitle(itemId)
+
+        styleNavItem(
+            icon = binding.navTasksIcon,
+            label = binding.navTasksLabel,
+            indicator = binding.navTasksIndicator,
+            selected = itemId == R.id.navigation_tasks
+        )
+
+        styleNavItem(
+            icon = binding.navSettingsIcon,
+            label = binding.navSettingsLabel,
+            indicator = binding.navSettingsIndicator,
+            selected = itemId == R.id.navigation_settings
+        )
+    }
+
+    private fun styleNavItem(
+        icon: ImageView,
+        label: TextView,
+        indicator: View,
+        selected: Boolean
+    ) {
+        val color = ContextCompat.getColor(
+            this,
+            if (selected) R.color.text_primary else R.color.text_secondary
+        )
+
+        icon.imageTintList = ColorStateList.valueOf(color)
+        label.setTextColor(color)
+        indicator.visibility = if (selected) View.VISIBLE else View.INVISIBLE
     }
 
     private fun updateSectionTitle(itemId: Int) {
@@ -102,7 +144,7 @@ class MainActivity : AppCompatActivity() {
     override fun onSaveInstanceState(outState: Bundle) {
         outState.putInt(
             KEY_SELECTED_TAB,
-            binding.modeNavigation.selectedItemId
+            selectedTab
         )
 
         super.onSaveInstanceState(outState)
