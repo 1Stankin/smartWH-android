@@ -1,0 +1,9 @@
+<resources>
+    <string name="task_skip_rejected_code">Продолжить без проверки товара</string>
+    <string name="task_checking_outcome">Уточняем результат на сервере…</string>
+    <string name="task_pending_outcome">Пока не удалось получить статус. Проверка повторится автоматически.</string>
+    <string name="task_still_open">Сервер показывает, что задание открыто. Можно подтвердить его снова.</string>
+    <string name="task_outcome_unknown">Уточняется</string>
+    <string name="task_check_status">Проверить статус</string>
+    <string name="task_completed_quantity">Задание выполнено. Количество — %1$s.</string>
+</resources>

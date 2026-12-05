@@ -9,37 +9,29 @@ import retrofit2.converter.gson.GsonConverterFactory
  */
 object ApiClient {
 
-    @Volatile
     private var cachedUrl: String? = null
 
-    @Volatile
     private var cachedApi: WarehouseApi? = null
 
+    @get:Synchronized
     val warehouseApi: WarehouseApi
         get() {
             val url = ServerConfig.baseUrl
             cachedApi?.let { if (cachedUrl == url) return it }
 
-            synchronized(this) {
-                val current = cachedApi
-                if (current != null && cachedUrl == url) return current
-
-                val api = Retrofit.Builder()
-                    .baseUrl(url)
-                    .addConverterFactory(GsonConverterFactory.create())
-                    .build()
-                    .create(WarehouseApi::class.java)
-
-                cachedUrl = url
-                cachedApi = api
-                return api
-            }
+            val api = Retrofit.Builder()
+                .baseUrl(url)
+                .addConverterFactory(GsonConverterFactory.create())
+                .build()
+                .create(WarehouseApi::class.java)
+            cachedUrl = url
+            cachedApi = api
+            return api
         }
 
+    @Synchronized
     fun invalidate() {
-        synchronized(this) {
-            cachedUrl = null
-            cachedApi = null
-        }
+        cachedUrl = null
+        cachedApi = null
     }
 }

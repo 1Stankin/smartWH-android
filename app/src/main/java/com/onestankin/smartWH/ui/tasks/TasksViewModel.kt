@@ -24,7 +24,7 @@ sealed interface TasksUiState {
 }
 
 class TasksViewModel(
-    private val repository: TaskRepository,
+    private val repositoryProvider: () -> TaskRepository,
 ) : ViewModel() {
     private val _uiState = MutableStateFlow<TasksUiState>(TasksUiState.Loading)
     val uiState = _uiState.asStateFlow()
@@ -38,14 +38,10 @@ class TasksViewModel(
     private var loadJob: Job? = null
     private var loadGeneration = 0
 
-    init {
-        loadTasks()
-    }
-
     fun setType(type: TaskType) {
         if (_type.value == type) return
         _type.value = type
-        loadTasks()
+        refresh(clearPrevious = true)
     }
 
     /**
@@ -64,15 +60,12 @@ class TasksViewModel(
         return true
     }
 
-    fun retry() {
-        loadTasks()
-    }
-
-    private fun loadTasks() {
+    fun refresh(clearPrevious: Boolean = false) {
         loadJob?.cancel()
         val generation = ++loadGeneration
+        val requestedType = _type.value
 
-        if (!hasVisibleTasks()) {
+        if (clearPrevious || !hasVisibleTasks()) {
             _uiState.value = TasksUiState.Loading
             _isRefreshing.value = false
         } else {
@@ -84,12 +77,17 @@ class TasksViewModel(
             // его большой карточкой «Загрузка заданий». Загрузку показываем
             // только если показывать нечего (первый запуск, пустой список, ошибка).
             try {
-                _uiState.value = TasksUiState.Success(repository.getTasks(_type.value))
+                val tasks = repositoryProvider().getTasks(requestedType)
+                if (generation == loadGeneration) {
+                    _uiState.value = TasksUiState.Success(tasks)
+                }
             } catch (exception: CancellationException) {
                 throw exception
             } catch (exception: Exception) {
-                Log.e(TAG, "Не удалось загрузить задания", exception)
-                _uiState.value = TasksUiState.Error(exception.message.orEmpty())
+                if (generation == loadGeneration) {
+                    Log.e(TAG, "Не удалось загрузить задания", exception)
+                    _uiState.value = TasksUiState.Error(exception.message.orEmpty())
+                }
             } finally {
                 if (generation == loadGeneration) {
                     _isRefreshing.value = false
@@ -113,7 +111,7 @@ class TasksViewModel(
         val Factory: ViewModelProvider.Factory = viewModelFactory {
             initializer {
                 val application = this[APPLICATION_KEY] as SmartWarehouseApplication
-                TasksViewModel(application.container.taskRepository)
+                TasksViewModel { application.container.taskRepository }
             }
         }
     }

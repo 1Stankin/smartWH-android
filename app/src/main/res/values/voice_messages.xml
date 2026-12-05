@@ -1,0 +1,16 @@
+<resources>
+    <string name="voice_tts_unavailable">Озвучивание недоступно. Проверьте русский голос в настройках синтеза речи Android.</string>
+    <string name="stock_section">Остатки</string>
+    <string name="stock_title">Остатки по ячейке</string>
+    <string name="stock_say">Назвать адрес</string>
+    <string name="stock_speech_example">Например, «А один один»</string>
+    <string name="stock_manual">Ввести адрес вручную</string>
+    <string name="stock_address_example" translatable="false">A-1-1</string>
+    <string name="stock_cell">Ячейка</string>
+    <string name="stock_loading">Проверяем ячейку %1$s…</string>
+    <string name="stock_total">Всего по ячейке: %1$d</string>
+    <string name="stock_quantity">%1$d %2$s</string>
+    <string name="stock_default_unit">шт.</string>
+    <string name="stock_invalid_address">Введите адрес в формате %1$s</string>
+    <string name="stock_no_speech">Речь не распознана. Нажмите «Назвать адрес» и произнесите адрес ячейки ещё раз.</string>
+</resources>

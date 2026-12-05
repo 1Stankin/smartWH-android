@@ -22,4 +22,7 @@ data class WarehouseTask(
     val title: String = "",
     val status: String = "",
     val description: String = "",
+    val sku: String = "",
+    val plannedQty: Int? = null,
+    val actualQty: Int? = null,
 )

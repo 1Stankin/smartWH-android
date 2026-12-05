@@ -14,6 +14,7 @@ import retrofit2.HttpException
 class ApiException(
     val code: String,
     override val message: String,
+    val outcomeUnknown: Boolean = false,
 ) : Exception(message)
 
 /**
@@ -27,9 +28,10 @@ fun HttpException.toApiException(): ApiException {
         runCatching { Gson().fromJson(it, ApiErrorDto::class.java) }.getOrNull()
     }
 
+    val outcomeUnknown = code() >= 500 || code() == 408
     return if (error != null && (error.code.isNotBlank() || error.detail.isNotBlank())) {
-        ApiException(code = error.code, message = error.detail)
+        ApiException(code = error.code, message = error.detail, outcomeUnknown = outcomeUnknown)
     } else {
-        ApiException(code = "http_${code()}", message = message())
+        ApiException(code = "http_${code()}", message = message(), outcomeUnknown = outcomeUnknown)
     }
 }

@@ -42,7 +42,7 @@ class SettingsFragment : Fragment() {
     ) {
         super.onViewCreated(view, savedInstanceState)
 
-        binding.versionValue.text = BuildConfig.VERSION_NAME
+        binding.versionValue.text = getString(R.string.settings_version_format, BuildConfig.VERSION_NAME)
 
         binding.serverUrlInput.setText(ServerConfig.baseUrl)
 

@@ -23,6 +23,9 @@ fun TaskDto.toDomain(): WarehouseTask = WarehouseTask(
     title = productName.ifBlank { typeLabel.ifBlank { "Задание №$id" } },
     status = status.toStatusLabel(),
     description = buildDescription(),
+    sku = sku,
+    plannedQty = plannedQty ?: qty.takeUnless { status == "done" },
+    actualQty = actualQty ?: qty.takeIf { status == "done" },
 )
 
 /**

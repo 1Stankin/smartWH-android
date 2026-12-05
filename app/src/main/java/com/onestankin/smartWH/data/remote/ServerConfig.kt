@@ -36,7 +36,7 @@ object ServerConfig {
     }
 
     val isDemo: Boolean
-        get() = baseUrl.startsWith("https://example.com")
+        get() = baseUrl.startsWith("https://example.com/")
 
     private fun prefs() = appContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
@@ -55,7 +55,10 @@ object ServerConfig {
         val value = raw.trim()
         if (!value.startsWith("http://") && !value.startsWith("https://")) return false
         return runCatching { java.net.URI(value) }
-            .map { it.host?.isNotBlank() == true }
+            .map { uri ->
+                !uri.host.isNullOrBlank() && (uri.port == -1 || uri.port in 1..65535) &&
+                    uri.rawQuery == null && uri.rawFragment == null
+            }
             .getOrDefault(false)
     }
 }

@@ -1,213 +1,390 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/app_background"
-    android:fillViewport="true">
+    android:orientation="vertical"
+    android:fitsSystemWindows="true"
+    android:focusableInTouchMode="true">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:paddingStart="16dp"
-        android:paddingTop="8dp"
-        android:paddingEnd="16dp"
-        android:paddingBottom="24dp">
+        android:minHeight="50dp"
+        android:paddingStart="6dp"
+        android:paddingEnd="18dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/backButton"
-            style="@style/Widget.MaterialComponents.Button.TextButton"
+            style="@style/PickTextAction"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:minHeight="40dp"
             android:text="@string/task_back"
-            android:textAllCaps="false"
-            android:textColor="@color/text_secondary" />
-
-        <TextView
-            android:id="@+id/titleText"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:fontFamily="@font/onest_bold"
-            android:textColor="@color/text_primary"
-            android:textSize="22sp" />
+            android:textColor="@color/ui_accent"
+            app:icon="@drawable/ui_back"
+            app:iconTint="@color/ui_accent" />
 
         <TextView
             android:id="@+id/subtitleText"
-            android:layout_width="match_parent"
+            style="@style/PickCaption"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:fontFamily="@font/ibmplexmono_medium"
-            android:textColor="@color/text_secondary"
-            android:textSize="12sp" />
+            android:layout_weight="1"
+            android:gravity="end" />
+    </LinearLayout>
 
-        <com.google.android.material.card.MaterialCardView
+    <View style="@style/PickDivider" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true">
+
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            app:cardBackgroundColor="@color/card_background"
-            app:cardCornerRadius="8dp"
-            app:cardElevation="0dp"
-            app:strokeColor="@color/divider"
-            app:strokeWidth="1dp">
+            android:orientation="vertical"
+            android:paddingStart="18dp"
+            android:paddingTop="18dp"
+            android:paddingEnd="18dp"
+            android:paddingBottom="16dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="16dp">
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/typeValue"
+                    style="@style/PickCaption"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:fontFamily="@font/onest_semibold" />
+
+                <TextView
+                    android:id="@+id/statusText"
+                    style="@style/PickCaption"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/ui_panel"
+                    android:paddingStart="8dp"
+                    android:paddingTop="3dp"
+                    android:paddingEnd="8dp"
+                    android:paddingBottom="3dp"
+                    android:textSize="11sp" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/titleText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:fontFamily="@font/onest_bold"
+                android:textColor="@color/text_primary"
+                android:textSize="28sp" />
+
+            <TextView
+                android:id="@+id/skuText"
+                style="@style/PickCaption"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="3dp"
+                android:fontFamily="@font/ibmplexmono_regular" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:background="@drawable/ui_panel"
+                android:paddingStart="16dp"
+                android:paddingTop="10dp"
+                android:paddingEnd="10dp"
+                android:paddingBottom="10dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
 
                 <LinearLayout
-                    android:layout_width="match_parent"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:orientation="horizontal">
+                    android:layout_weight="1"
+                    android:orientation="vertical">
 
                     <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:fontFamily="@font/onest_regular"
-                        android:text="@string/task_type_label"
-                        android:textColor="@color/text_secondary"
-                        android:textSize="13sp" />
-
-                    <TextView
-                        android:id="@+id/typeValue"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:fontFamily="@font/onest_semibold"
-                        android:textColor="@color/text_primary"
-                        android:textSize="14sp" />
-
-                </LinearLayout>
-
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="1dp"
-                    android:layout_marginTop="10dp"
-                    android:layout_marginBottom="10dp"
-                    android:background="@color/divider" />
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal">
-
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:fontFamily="@font/onest_regular"
-                        android:text="@string/task_cell_label"
-                        android:textColor="@color/text_secondary"
-                        android:textSize="13sp" />
+                        android:id="@+id/addressLabel"
+                        style="@style/PickCaption"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content" />
 
                     <TextView
                         android:id="@+id/cellValue"
-                        android:layout_width="wrap_content"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:fontFamily="@font/ibmplexmono_medium"
+                        android:fontFamily="@font/ibmplexmono_regular"
                         android:textColor="@color/text_primary"
-                        android:textSize="14sp" />
+                        android:textSize="27sp" />
 
+                    <EditText
+                        android:id="@+id/addressInput"
+                        android:importantForAutofill="no"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:minHeight="48dp"
+                        android:background="@android:color/transparent"
+                        android:fontFamily="@font/ibmplexmono_regular"
+                        android:hint="@string/task_actual_address"
+                        android:imeOptions="actionDone"
+                        android:inputType="textCapCharacters|textNoSuggestions"
+                        android:padding="0dp"
+                        android:selectAllOnFocus="true"
+                        android:singleLine="true"
+                        android:textColor="@color/text_primary"
+                        android:textSize="28sp" />
                 </LinearLayout>
 
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="1dp"
-                    android:layout_marginTop="10dp"
-                    android:layout_marginBottom="10dp"
-                    android:background="@color/divider" />
+                <ImageButton
+                    android:id="@+id/editAddress"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/pick_edit_address"
+                    android:src="@drawable/pick_edit"
+                    app:tint="@color/text_secondary" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    style="@style/PickHeading"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:labelFor="@id/qtyInput"
+                    android:text="@string/pick_quantity" />
+
+                <TextView
+                    android:id="@+id/planValue"
+                    style="@style/PickCaption"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:gravity="end" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/quantityStepper"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="7dp"
+                android:background="@drawable/ui_field"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/decreaseButton"
+                    style="@style/PickStepButton"
+                    android:contentDescription="@string/pick_decrease"
+                    android:text="@string/pick_minus" />
+
+                <View style="@style/PickVerticalDivider" />
 
                 <LinearLayout
-                    android:layout_width="match_parent"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:gravity="center"
                     android:orientation="horizontal">
 
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:fontFamily="@font/onest_regular"
-                        android:text="@string/task_plan_qty"
-                        android:textColor="@color/text_secondary"
-                        android:textSize="13sp" />
-
-                    <TextView
-                        android:id="@+id/planValue"
+                    <EditText
+                        android:id="@+id/qtyInput"
+                        android:importantForAutofill="no"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:fontFamily="@font/ibmplexmono_medium"
+                        android:minWidth="48dp"
+                        android:minHeight="48dp"
+                        android:background="@android:color/transparent"
+                        android:fontFamily="@font/ibmplexmono_semibold"
+                        android:gravity="center"
+                        android:imeOptions="actionDone"
+                        android:inputType="number"
+                        android:maxLength="10"
+                        android:padding="0dp"
+                        android:selectAllOnFocus="true"
+                        android:singleLine="true"
                         android:textColor="@color/text_primary"
-                        android:textSize="14sp" />
+                        android:textSize="18sp" />
 
+                    <TextView
+                        android:id="@+id/unitValue"
+                        style="@style/PickCaption"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content" />
                 </LinearLayout>
 
+                <View style="@style/PickVerticalDivider" />
+
+                <Button
+                    android:id="@+id/increaseButton"
+                    style="@style/PickStepButton"
+                    android:contentDescription="@string/pick_increase"
+                    android:text="@string/pick_plus" />
             </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
 
-        <com.google.android.material.textfield.TextInputLayout
-            android:id="@+id/qtyLayout"
-            style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:hint="@string/task_actual_qty">
-
-            <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/qtyInput"
+            <LinearLayout
+                android:id="@+id/scanSection"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:fontFamily="@font/ibmplexmono_medium"
-                android:inputType="number"
-                android:maxLength="6"
-                android:textSize="14sp" />
+                android:layout_marginTop="18dp"
+                android:orientation="vertical">
 
-        </com.google.android.material.textfield.TextInputLayout>
+                <TextView
+                    android:id="@+id/barcodeLabel"
+                    style="@style/PickHeading"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content" />
 
-        <com.google.android.material.textfield.TextInputLayout
-            android:id="@+id/barcodeLayout"
-            style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+                <EditText
+                    android:id="@+id/barcodeInput"
+                    android:importantForAutofill="no"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="7dp"
+                    android:minHeight="48dp"
+                    android:background="@drawable/ui_field"
+                    android:hint="@string/pick_enter_code"
+                    android:fontFamily="@font/ibmplexmono_regular"
+                    android:imeOptions="actionDone"
+                    android:inputType="textNoSuggestions"
+                    android:paddingStart="12dp"
+                    android:paddingEnd="12dp"
+                    android:singleLine="true"
+                    android:textColor="@color/text_primary"
+                    android:textColorHint="@color/text_secondary"
+                    android:textSize="14sp" />
+
+                <LinearLayout
+                    android:id="@+id/verifiedPanel"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:background="@drawable/pick_verified_panel"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingStart="12dp"
+                    android:paddingTop="6dp"
+                    android:paddingEnd="4dp"
+                    android:paddingBottom="6dp"
+                    android:visibility="gone">
+
+                    <ImageView
+                        android:layout_width="21dp"
+                        android:layout_height="21dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ui_check"
+                        app:tint="@color/ui_success" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="10dp"
+                        android:layout_weight="1"
+                        android:accessibilityLiveRegion="polite"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:id="@+id/verifiedProduct"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="@font/onest_semibold"
+                            android:text="@string/pick_verified"
+                            android:textColor="@color/ui_success"
+                            android:textSize="14sp" />
+
+                        <TextView
+                            android:id="@+id/verifiedCodeText"
+                            style="@style/PickCaption"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="@font/ibmplexmono_regular" />
+                    </LinearLayout>
+
+                    <ImageButton
+                        android:id="@+id/changeCodeButton"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:contentDescription="@string/pick_change_code"
+                        android:src="@drawable/pick_edit"
+                        app:tint="@color/ui_success" />
+                </LinearLayout>
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/verifyCodeButton"
+                    style="@style/PickTextAction"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/task_verify_code"
+                    android:textColor="@color/ui_accent"
+                    android:visibility="gone"
+                    app:icon="@drawable/ui_check"
+                    app:iconTint="@color/ui_accent" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/scanButton"
+                    style="@style/PickTextAction"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/task_scan_product"
+                    app:icon="@drawable/ui_scan" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/skipCodeButton"
+                    style="@style/PickTextAction"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/task_skip_rejected_code"
+                    android:visibility="gone" />
+
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+
+    <View android:id="@+id/footerDivider" style="@style/PickDivider" />
+
+    <LinearLayout
+        android:id="@+id/footer"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingStart="18dp"
+        android:paddingTop="8dp"
+        android:paddingEnd="18dp"
+        android:paddingBottom="6dp">
+
+        <ProgressBar
+            android:id="@+id/progress"
+            style="?android:attr/progressBarStyleHorizontal"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:hint="@string/task_barcode">
-
-            <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/barcodeInput"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:fontFamily="@font/ibmplexmono_medium"
-                android:inputType="text"
-                android:maxLines="1"
-                android:textSize="14sp" />
-
-        </com.google.android.material.textfield.TextInputLayout>
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/scanButton"
-            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:minHeight="46dp"
-            android:text="@string/task_scan_product"
-            android:textAllCaps="false"
-            android:textColor="@color/text_primary"
-            app:icon="@drawable/ic_mode_shipping"
-            app:iconTint="@color/text_primary"
-            app:strokeColor="@color/divider" />
+            android:layout_height="3dp"
+            android:indeterminate="true"
+            android:visibility="gone" />
 
         <TextView
             android:id="@+id/errorText"
+            style="@style/PickCaption"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:fontFamily="@font/onest_regular"
-            android:textColor="@color/accent_red"
-            android:textSize="13sp"
+            android:layout_marginBottom="6dp"
+            android:accessibilityLiveRegion="polite"
+            android:textColor="?attr/colorError"
             android:visibility="gone" />
 
         <com.google.android.material.button.MaterialButton
@@ -215,19 +392,16 @@
             style="@style/Widget.SmartWH.PrimaryButton"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="@string/task_confirm" />
-
-        <ProgressBar
-            android:id="@+id/progress"
-            android:layout_width="26dp"
-            android:layout_height="26dp"
-            android:layout_gravity="center_horizontal"
-            android:layout_marginTop="16dp"
-            android:indeterminate="true"
-            android:indeterminateTint="@color/brand_yellow"
-            android:visibility="gone" />
-
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:minHeight="48dp"
+            android:text="@string/task_confirm"
+            android:textColor="@color/pick_confirm_text"
+            app:backgroundTint="@color/pick_confirm_bg"
+            app:cornerRadius="10dp"
+            app:icon="@drawable/ui_check"
+            app:iconGravity="textStart"
+            app:iconSize="18dp"
+            app:iconTint="@color/pick_confirm_text" />
     </LinearLayout>
-
-</ScrollView>
+</LinearLayout>

@@ -21,4 +21,6 @@ data class TaskDto(
     @SerializedName("product_name") val productName: String = "",
     @SerializedName("barcode") val barcode: String = "",
     @SerializedName("unit") val unit: String = "",
+    @SerializedName("planned_qty") val plannedQty: Int? = null,
+    @SerializedName("actual_qty") val actualQty: Int? = null,
 )

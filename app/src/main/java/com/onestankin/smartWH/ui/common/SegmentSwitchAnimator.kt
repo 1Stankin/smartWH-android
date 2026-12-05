@@ -14,7 +14,7 @@ import com.google.android.material.button.MaterialButtonToggleGroup
 import com.onestankin.smartWH.R
 
 /**
- * Плавно переводит жёлтый индикатор под выбранную кнопку
+ * Плавно переводит индикатор под выбранную кнопку
  * и одновременно перекрашивает подписи/иконки.
  */
 class SegmentSwitchAnimator(
@@ -23,7 +23,7 @@ class SegmentSwitchAnimator(
 ) {
 
     private val context = group.context
-    private val selectedTextColor = ContextCompat.getColor(context, R.color.on_brand_yellow)
+    private val selectedTextColor = ContextCompat.getColor(context, R.color.ui_accent)
     private val unselectedTextColor = ContextCompat.getColor(context, R.color.text_secondary)
     private val inset = 2f * context.resources.displayMetrics.density
 

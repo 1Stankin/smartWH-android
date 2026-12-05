@@ -29,4 +29,15 @@
     <!-- Служебные цвета -->
     <color name="ripple_yellow">#4DF6D000</color>
 
+    <color name="ui_accent">@color/brand_red</color>
+    <color name="ui_on_accent">@color/on_brand_red</color>
+    <color name="ui_tint">#FDECEC</color>
+    <color name="ui_accent_line">#E6B5B5</color>
+    <color name="ui_success">#226638</color>
+    <color name="ui_success_bg">#EFF7EF</color>
+    <color name="ui_success_line">#D5E6D6</color>
+    <color name="ui_error">#B42323</color>
+    <color name="ui_ripple">#1AC62828</color>
+    <color name="ui_field_surface">#FFFFFF</color>
+
 </resources>

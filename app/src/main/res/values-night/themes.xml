@@ -4,20 +4,22 @@
     <style name="Theme.SmartWH" parent="Theme.MaterialComponents.DayNight.NoActionBar">
 
         <!-- Акценты -->
-        <item name="colorPrimary">@color/brand_yellow</item>
-        <item name="colorPrimaryVariant">@color/brand_yellow</item>
-        <item name="colorOnPrimary">@color/on_brand_yellow</item>
+        <item name="colorPrimary">@color/ui_accent</item>
+        <item name="colorPrimaryVariant">@color/ui_accent</item>
+        <item name="colorOnPrimary">@color/ui_on_accent</item>
 
-        <item name="colorSecondary">@color/brand_red</item>
-        <item name="colorSecondaryVariant">@color/brand_red</item>
-        <item name="colorOnSecondary">@color/on_brand_red</item>
+        <item name="colorSecondary">@color/ui_accent</item>
+        <item name="colorSecondaryVariant">@color/ui_accent</item>
+        <item name="colorOnSecondary">@color/ui_on_accent</item>
 
-        <item name="colorError">@color/brand_red</item>
+        <item name="colorError">@color/ui_error</item>
         <item name="colorOnError">@color/on_brand_red</item>
 
-        <item name="colorControlActivated">@color/brand_yellow</item>
-        <item name="colorAccent">@color/brand_yellow</item>
-        <item name="android:colorAccent">@color/brand_yellow</item>
+        <item name="colorControlActivated">@color/ui_accent</item>
+        <item name="colorAccent">@color/ui_accent</item>
+        <item name="android:colorAccent">@color/ui_accent</item>
+
+        <item name="android:fontFamily">@font/onest_regular</item>
 
         <!-- Поверхности и текст -->
         <item name="colorSurface">@color/card_background</item>
@@ -30,8 +32,8 @@
         <item name="android:textColorSecondary">@color/text_secondary</item>
 
         <!-- Системные панели -->
-        <item name="android:statusBarColor">@color/panel_surface</item>
-        <item name="android:navigationBarColor">@color/panel_surface</item>
+        <item name="android:statusBarColor">@color/app_background</item>
+        <item name="android:navigationBarColor">@color/app_background</item>
         <item name="android:windowLightStatusBar">false</item>
 
         <!-- Нижние формы -->

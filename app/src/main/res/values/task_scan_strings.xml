@@ -1,0 +1,31 @@
+<resources>
+    <string name="task_actual_address">Фактический адрес отбора</string>
+    <string name="task_address_required">Укажите ячейку, из которой отбираете товар</string>
+    <string name="task_verify_code">Проверить код</string>
+    <string name="task_verified_product">Товар проверен — %1$s (%2$s)</string>
+    <string name="task_camera_permission">Разрешите доступ к камере или введите код вручную</string>
+    <string name="pick_number">Задание № %1$s</string>
+    <string name="pick_address">Ячейка отбора</string>
+    <string name="pick_destination">Ячейка назначения</string>
+    <string name="pick_route">Откуда → куда</string>
+    <string name="pick_edit_address">Изменить ячейку отбора</string>
+    <string name="pick_quantity">Количество</string>
+    <string name="pick_plan">По плану %1$s</string>
+    <string name="task_quantity_done">Выполнено %1$d</string>
+    <string name="task_quantity_done_of_plan">Выполнено %1$d из %2$d</string>
+    <string name="pick_decrease">Уменьшить количество</string>
+    <string name="pick_increase">Увеличить количество</string>
+    <string name="pick_minus" translatable="false">−</string>
+    <string name="pick_plus" translatable="false">+</string>
+    <string name="pick_enter_code">Введите код с этикетки</string>
+    <string name="pick_verified">Товар проверен</string>
+    <string name="pick_rescan">Сканировать снова</string>
+    <string name="pick_change_code">Изменить код</string>
+    <string name="pick_confirm">Подтвердить отбор</string>
+    <string name="pick_confirm_place">Подтвердить размещение</string>
+    <string name="pick_confirm_move">Подтвердить перемещение</string>
+    <string name="pick_status_new">Новое</string>
+    <string name="pick_status_done">Выполнено</string>
+    <string name="pick_status_cancelled">Отменено</string>
+    <string name="pick_status_closed">Закрыто</string>
+</resources>

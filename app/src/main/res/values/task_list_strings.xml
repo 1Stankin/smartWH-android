@@ -1,0 +1,5 @@
+<resources>
+    <string name="refresh_task_list">Обновить</string>
+    <string name="queue_title">Очередь</string>
+    <string name="queue_cell_quantity">%1$s · %2$s</string>
+</resources>

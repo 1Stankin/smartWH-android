@@ -1,15 +1,12 @@
 package com.onestankin.smartWH
 
-import android.content.res.ColorStateList
 import android.os.Bundle
 import android.view.View
 import android.view.ViewGroup
 import android.view.animation.DecelerateInterpolator
 import android.widget.ImageView
-import android.widget.TextView
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.doOnPreDraw
@@ -47,7 +44,7 @@ class MainActivity : AppCompatActivity() {
         ViewCompat.setOnApplyWindowInsetsListener(binding.root) { view, insets ->
 
             val systemBars = insets.getInsets(
-                WindowInsetsCompat.Type.systemBars()
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout() or WindowInsetsCompat.Type.ime()
             )
 
             view.updatePadding(
@@ -146,54 +143,8 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun applySelectedTab(itemId: Int) {
-        updateSectionTitle(itemId)
-
-        styleNavItem(
-            icon = binding.navTasksIcon,
-            label = binding.navTasksLabel,
-            indicator = binding.navTasksIndicator,
-            selected = itemId == R.id.navigation_tasks
-        )
-
-        styleNavItem(
-            icon = binding.navSettingsIcon,
-            label = binding.navSettingsLabel,
-            indicator = binding.navSettingsIndicator,
-            selected = itemId == R.id.navigation_settings
-        )
-    }
-
-    private fun styleNavItem(
-        icon: ImageView,
-        label: TextView,
-        indicator: View,
-        selected: Boolean
-    ) {
-        val color = ContextCompat.getColor(
-            this,
-            if (selected) R.color.text_primary else R.color.text_secondary
-        )
-
-        icon.imageTintList = ColorStateList.valueOf(color)
-        label.setTextColor(color)
-        indicator.visibility = if (selected) View.VISIBLE else View.INVISIBLE
-    }
-
-    private fun updateSectionTitle(itemId: Int) {
-        binding.sectionTitle.setText(
-            if (itemId == R.id.navigation_settings) {
-                R.string.nav_settings
-            } else {
-                R.string.nav_tasks
-            }
-        )
-        binding.sectionSubtitle.setText(
-            if (itemId == R.id.navigation_settings) {
-                R.string.header_subtitle_settings
-            } else {
-                R.string.header_subtitle_tasks
-            }
-        )
+        binding.navigationTasks.isSelected = itemId == R.id.navigation_tasks
+        binding.navigationSettings.isSelected = itemId == R.id.navigation_settings
     }
 
     override fun onSaveInstanceState(outState: Bundle) {

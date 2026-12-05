@@ -1,36 +1,106 @@
 <?xml version="1.0" encoding="utf-8"?>
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#000000">
+    android:fitsSystemWindows="true"
+    android:orientation="vertical">
 
-    <androidx.camera.view.PreviewView
-        android:id="@+id/previewView"
+    <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="match_parent" />
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:minHeight="50dp"
+        android:orientation="horizontal"
+        android:paddingStart="8dp"
+        android:paddingEnd="18dp">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/closeButton"
+            style="@style/Widget.MaterialComponents.Button.TextButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:minHeight="48dp"
+            android:fontFamily="@font/onest_semibold"
+            android:letterSpacing="0"
+            android:text="@string/task_back"
+            android:textAllCaps="false"
+            android:textColor="@color/ui_accent"
+            app:icon="@drawable/ui_back"
+            app:iconGravity="textStart"
+            app:iconPadding="3dp"
+            app:iconSize="20dp"
+            app:iconTint="@color/ui_accent" />
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:fontFamily="@font/onest_semibold"
+            android:gravity="end"
+            android:text="@string/scanner_heading"
+            android:textColor="@color/text_secondary"
+            android:textSize="13sp" />
+    </LinearLayout>
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:background="@android:color/black">
+
+        <androidx.camera.view.PreviewView
+            android:id="@+id/previewView"
+            app:implementationMode="compatible"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+
+        <ImageView
+            android:id="@+id/scanTarget"
+            android:layout_width="match_parent"
+            android:layout_height="150dp"
+            android:layout_gravity="center"
+            android:importantForAccessibility="no"
+            android:paddingStart="30dp"
+            android:paddingEnd="30dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ui_scan_target" />
+
+        <LinearLayout
+            android:id="@+id/scannerActions"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:background="@color/ui_field_surface"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:padding="12dp"
+            android:visibility="gone">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/retryCamera"
+                style="@style/Widget.SmartWH.PrimaryButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/scanner_retry" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/manualEntry"
+                style="@style/PickTextAction"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/scanner_manual" />
+        </LinearLayout>
+    </FrameLayout>
 
     <TextView
         android:id="@+id/hintText"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_gravity="bottom"
-        android:background="#99000000"
         android:fontFamily="@font/onest_regular"
         android:gravity="center"
-        android:padding="20dp"
+        android:padding="18dp"
         android:text="@string/task_scan_hint"
-        android:textColor="#FFFFFFFF"
-        android:textSize="14sp" />
-
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/closeButton"
-        style="@style/Widget.MaterialComponents.Button.TextButton"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_gravity="top|end"
-        android:layout_margin="8dp"
-        android:text="@string/close"
-        android:textAllCaps="false"
-        android:textColor="#FFFFFFFF" />
-
-</FrameLayout>
+        android:textColor="@color/text_primary"
+        android:textSize="15sp" />
+</LinearLayout>

@@ -6,6 +6,7 @@ import com.google.gson.annotations.SerializedName
 data class ConfirmRequest(
     @SerializedName("actual_qty") val actualQty: Int,
     @SerializedName("scanned_code") val scannedCode: String? = null,
+    @SerializedName("scanned_address") val scannedAddress: String? = null,
 )
 
 /** Ответ подтверждения. При повторе backend отдаёт ok=false и code=already_done. */

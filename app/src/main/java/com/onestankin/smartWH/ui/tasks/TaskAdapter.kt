@@ -8,60 +8,52 @@ import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.onestankin.smartWH.R
-import com.onestankin.smartWH.data.model.TaskType
 import com.onestankin.smartWH.data.model.WarehouseTask
 import com.onestankin.smartWH.databinding.ItemTaskBinding
 import com.onestankin.smartWH.ui.common.StatusStyle
 
-/**
- * Карточка задания: иконка операции, товар, ячейка, количество и статус.
- */
 class TaskAdapter(
     private val onTaskClick: (WarehouseTask) -> Unit,
 ) : ListAdapter<WarehouseTask, TaskAdapter.TaskViewHolder>(DiffCallback) {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): TaskViewHolder {
         val binding = ItemTaskBinding.inflate(LayoutInflater.from(parent.context), parent, false)
-        return TaskViewHolder(binding, onTaskClick)
+        return TaskViewHolder(binding)
     }
 
     override fun onBindViewHolder(holder: TaskViewHolder, position: Int) {
-        holder.bind(getItem(position))
+        holder.bind(getItem(position), onTaskClick)
     }
 
     class TaskViewHolder(
         private val binding: ItemTaskBinding,
-        private val onTaskClick: (WarehouseTask) -> Unit,
     ) : RecyclerView.ViewHolder(binding.root) {
 
-        fun bind(task: WarehouseTask) {
+        fun bind(task: WarehouseTask, onTaskClick: (WarehouseTask) -> Unit) {
             val context = binding.root.context
-
             binding.taskNumber.text = context.getString(R.string.task_number_format, task.number)
             binding.taskTitle.text = task.title
-            binding.taskZone.text = task.cell
-            binding.taskItems.text = context.getString(
-                R.string.items_short,
-                task.quantity,
-                task.unit,
-            )
+            val quantity = context.getString(R.string.items_short, task.quantity, task.unit).trim()
+            binding.taskZone.text = if (task.cell.isBlank()) quantity else
+                context.getString(R.string.queue_cell_quantity, task.cell, quantity)
 
-            binding.operationIcon.setImageResource(
-                operationIcon(task.type)
-            )
-
-            // Статусная полоса и бейдж — как раньше, но бейдж получает
-            // лёгкую подложку нужного цвета статуса.
             binding.taskStatus.text = task.status
-            StatusStyle.applyStatusChip(binding.taskStatus, task.status)
-
+            binding.taskStatus.isVisible = task.status.isNotBlank()
+            val statusColor = StatusStyle.colorRes(task.status)
+            val done = statusColor == R.color.accent_green
+            val textColor = when (statusColor) {
+                R.color.accent_green -> R.color.ui_success
+                R.color.accent_red -> R.color.ui_error
+                else -> R.color.text_secondary
+            }
+            binding.taskStatus.setTextColor(ContextCompat.getColor(context, textColor))
+            binding.taskStatus.setBackgroundResource(
+                if (done) R.drawable.queue_status_done else R.drawable.queue_status
+            )
+            binding.taskStatus.setCompoundDrawablesRelativeWithIntrinsicBounds(
+                if (done) R.drawable.queue_done else 0, 0, 0, 0
+            )
             binding.root.setOnClickListener { onTaskClick(task) }
-        }
-
-        private fun operationIcon(type: TaskType): Int = when (type) {
-            TaskType.PLACE -> R.drawable.ic_mode_placement
-            TaskType.MOVE -> R.drawable.ic_mode_receiving
-            TaskType.PICK -> R.drawable.ic_mode_shipping
         }
     }
 

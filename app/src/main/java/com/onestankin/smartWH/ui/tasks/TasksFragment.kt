@@ -6,6 +6,7 @@ import android.view.HapticFeedbackConstants
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
@@ -14,6 +15,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.google.android.material.divider.MaterialDividerItemDecoration
 import com.onestankin.smartWH.R
 import com.onestankin.smartWH.data.model.TaskType
 import com.onestankin.smartWH.data.model.WarehouseTask
@@ -61,10 +63,15 @@ class TasksFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
+        binding.queuePanel.clipToOutline = true
         binding.tasksRecycler.layoutManager =
             LinearLayoutManager(requireContext())
 
         binding.tasksRecycler.adapter = taskAdapter
+        val divider = MaterialDividerItemDecoration(requireContext(), LinearLayoutManager.VERTICAL)
+        divider.dividerColor = ContextCompat.getColor(requireContext(), R.color.divider)
+        divider.isLastItemDecorated = false
+        binding.tasksRecycler.addItemDecoration(divider)
 
         binding.tasksRecycler.itemAnimator = DefaultItemAnimator().apply {
             addDuration = 220L
@@ -74,7 +81,11 @@ class TasksFragment : Fragment() {
         }
 
         binding.retryButton.setOnClickListener {
-            viewModel.retry()
+            viewModel.refresh()
+        }
+
+        binding.refreshButton.setOnClickListener {
+            viewModel.refresh()
         }
 
         binding.voiceButton.setOnClickListener {
@@ -107,6 +118,7 @@ class TasksFragment : Fragment() {
 
                 launch {
                     viewModel.isRefreshing.collect { refreshing ->
+                        binding.refreshButton.isEnabled = !refreshing
                         binding.refreshIndicator.visibility =
                             if (refreshing) View.VISIBLE else View.INVISIBLE
                     }
@@ -147,11 +159,16 @@ class TasksFragment : Fragment() {
         binding.tasksRecycler.isVisible =
             state is TasksUiState.Success && tasks.isNotEmpty()
 
+        binding.queueState.isVisible = !binding.tasksRecycler.isVisible
+
         binding.taskCount.isVisible =
             state is TasksUiState.Success
+        binding.refreshButton.isVisible = state is TasksUiState.Success
 
+        taskAdapter.submitList((state as? TasksUiState.Success)?.tasks)
         if (state is TasksUiState.Success) {
-            val countText = getString(R.string.tasks_total, tasks.size)
+            val countText = tasks.size.toString()
+            binding.taskCount.contentDescription = getString(R.string.tasks_total, tasks.size)
             if (binding.taskCount.text != countText) {
                 binding.taskCount.animate().cancel()
 
@@ -165,10 +182,6 @@ class TasksFragment : Fragment() {
 
                 binding.taskCount.text = countText
             }
-
-            taskAdapter.submitList(tasks) {
-                binding.tasksRecycler.scrollToPosition(0)
-            }
         }
     }
 
@@ -178,12 +191,13 @@ class TasksFragment : Fragment() {
 
     override fun onResume() {
         super.onResume()
-        // После выполнения задания возвращаемся к актуальному списку.
-        viewModel.retry()
+        // Пока список был закрыт, могли измениться склад или статус задания.
+        viewModel.refresh(clearPrevious = true)
     }
 
     override fun onDestroyView() {
         super.onDestroyView()
+        binding.tasksRecycler.adapter = null
         modeSwitchAnimator = null
         _binding = null
     }

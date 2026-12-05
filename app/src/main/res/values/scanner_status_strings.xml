@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scanner_connecting">Открываем камеру…</string>
+    <string name="scanner_recovering">Ждём, когда камера снова станет доступна…</string>
+    <string name="scanner_camera_failed">Не удалось подключиться к камере.</string>
+    <string name="scanner_analysis_failed">Не удалось обработать изображение с камеры.</string>
+    <string name="scanner_retry">Повторить</string>
+    <string name="scanner_manual">Ввести код вручную</string>
+    <string name="scanner_ambiguous">В рамке несколько кодов. Наведите её на одну этикетку.</string>
+</resources>
