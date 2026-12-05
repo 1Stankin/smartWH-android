@@ -31,41 +31,41 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="7dp"
-            app:checkedButton="@id/modeReceiving"
+            app:checkedButton="@id/modePlace"
             app:selectionRequired="true"
             app:singleSelection="true">
 
             <com.google.android.material.button.MaterialButton
-                android:id="@+id/modeReceiving"
+                android:id="@+id/modePlace"
                 style="@style/Widget.SmartWH.SegmentButton"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:checkable="true"
                 android:maxLines="1"
-                android:text="@string/mode_receiving"
-                app:icon="@drawable/ic_mode_receiving" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/modePlacement"
-                style="@style/Widget.SmartWH.SegmentButton"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:checkable="true"
-                android:maxLines="1"
-                android:text="@string/mode_placement"
+                android:text="@string/type_place"
                 app:icon="@drawable/ic_mode_placement" />
 
             <com.google.android.material.button.MaterialButton
-                android:id="@+id/modeShipping"
+                android:id="@+id/modeMove"
                 style="@style/Widget.SmartWH.SegmentButton"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:checkable="true"
                 android:maxLines="1"
-                android:text="@string/mode_shipping"
+                android:text="@string/type_move"
+                app:icon="@drawable/ic_mode_receiving" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/modePick"
+                style="@style/Widget.SmartWH.SegmentButton"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:checkable="true"
+                android:maxLines="1"
+                android:text="@string/type_pick"
                 app:icon="@drawable/ic_mode_shipping" />
 
         </com.google.android.material.button.MaterialButtonToggleGroup>
@@ -247,6 +247,18 @@
                     android:text="@string/error_tasks"
                     android:textColor="@color/text_secondary"
                     android:textSize="13sp" />
+
+                <!-- Техническая причина: адрес, таймаут, ошибка парсинга и т.п. -->
+                <TextView
+                    android:id="@+id/errorMessage"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:fontFamily="@font/onest_regular"
+                    android:gravity="center"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="11sp"
+                    android:visibility="gone" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/retryButton"

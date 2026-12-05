@@ -1,13 +1,25 @@
 package com.onestankin.smartWH.data.model
 
+/**
+ * Задание склада в том виде, в котором его показывает UI.
+ *
+ * Базовые поля приходят из API бэкенда:
+ * [id] — номер задания, [cell] — адрес (или два адреса для перемещения),
+ * [type] — тип операции, [quantity] — количество, [timestamp] — время создания.
+ *
+ * Дополнительные поля нужны новому интерфейсу:
+ * [title] — название товара, [status] — человекочитаемый статус,
+ * [description] — SKU/штрихкод для карточки деталей.
+ */
 data class WarehouseTask(
-    val id: String,
+    val id: Long,
     val number: String,
-    val title: String,
-    val zone: String,
-    val itemsCount: Int,
-    val status: String,
-    val priority: String,
-    val description: String,
-    val mode: WorkMode,
+    val cell: String,
+    val type: TaskType,
+    val quantity: Int,
+    val timestamp: Long,
+    val unit: String = "",
+    val title: String = "",
+    val status: String = "",
+    val description: String = "",
 )

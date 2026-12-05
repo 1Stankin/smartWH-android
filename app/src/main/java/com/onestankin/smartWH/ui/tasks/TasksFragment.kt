@@ -13,8 +13,8 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.onestankin.smartWH.R
+import com.onestankin.smartWH.data.model.TaskType
 import com.onestankin.smartWH.data.model.WarehouseTask
-import com.onestankin.smartWH.data.model.WorkMode
 import com.onestankin.smartWH.databinding.FragmentTasksBinding
 import com.onestankin.smartWH.ui.details.TaskDetailsBottomSheet
 import kotlinx.coroutines.launch
@@ -32,13 +32,17 @@ class TasksFragment : Fragment() {
         showTaskDetails(task)
     }
 
+    /**
+     * Соответствие кнопок сегментированного переключателя типам заданий.
+     * Значения совпадают с `type` в API: place / move / pick.
+     */
     private val modeButtons = mapOf(
-        WorkMode.RECEIVING to R.id.modeReceiving,
-        WorkMode.PLACEMENT to R.id.modePlacement,
-        WorkMode.SHIPPING to R.id.modeShipping,
+        TaskType.PLACE to R.id.modePlace,
+        TaskType.MOVE to R.id.modeMove,
+        TaskType.PICK to R.id.modePick,
     )
 
-    private val buttonModes = modeButtons.entries.associate { (mode, id) -> id to mode }
+    private val buttonModes = modeButtons.entries.associate { (type, id) -> id to type }
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -61,21 +65,22 @@ class TasksFragment : Fragment() {
             viewModel.retry()
         }
 
+        // Свайп влево/вправо переключает тип задания на соседний.
         binding.root.onSwipeLeft = { switchMode(1) }
         binding.root.onSwipeRight = { switchMode(-1) }
 
         binding.modeGroup.addOnButtonCheckedListener { _, checkedId, isChecked ->
             if (!isChecked) return@addOnButtonCheckedListener
-            buttonModes[checkedId]?.let(viewModel::setMode)
+            buttonModes[checkedId]?.let(viewModel::setType)
         }
 
-        binding.modeGroup.check(modeButtons.getValue(viewModel.mode.value))
+        binding.modeGroup.check(modeButtons.getValue(viewModel.type.value))
 
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 launch {
-                    viewModel.mode.collect { mode ->
-                        binding.modeGroup.check(modeButtons.getValue(mode))
+                    viewModel.type.collect { type ->
+                        binding.modeGroup.check(modeButtons.getValue(type))
                     }
                 }
 
@@ -84,20 +89,29 @@ class TasksFragment : Fragment() {
         }
     }
 
+    /**
+     * Переключает тип задания на [offset] позиций.
+     * Возвращает true, если переключение произошло (для тактильного отклика).
+     */
     private fun switchMode(offset: Int) {
-        if (viewModel.shiftMode(offset)) {
+        if (viewModel.shiftType(offset)) {
             binding.root.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
         }
     }
 
     private fun render(state: TasksUiState) {
         val tasks = (state as? TasksUiState.Success)?.tasks.orEmpty()
+        val error = state as? TasksUiState.Error
 
         binding.loadingGroup.isVisible =
             state is TasksUiState.Loading
 
         binding.errorGroup.isVisible =
-            state is TasksUiState.Error
+            error != null
+
+        // Техническая причина ошибки: адрес, таймаут, ошибка парсинга и т.п.
+        binding.errorMessage.isVisible = !error?.message.isNullOrBlank()
+        binding.errorMessage.text = error?.message.orEmpty()
 
         binding.emptyGroup.isVisible =
             state is TasksUiState.Success && tasks.isEmpty()

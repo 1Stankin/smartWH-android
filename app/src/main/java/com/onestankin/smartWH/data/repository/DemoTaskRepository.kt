@@ -1,81 +1,91 @@
 package com.onestankin.smartWH.data.repository
 
+import com.onestankin.smartWH.data.model.TaskType
 import com.onestankin.smartWH.data.model.WarehouseTask
-import com.onestankin.smartWH.data.model.WorkMode
 import kotlinx.coroutines.delay
 
+/**
+ * Демо-данные на случай, если бэкенд не настроен.
+ * Структура повторяет ответ API, чтобы UI работал одинаково в обоих режимах.
+ */
 class DemoTaskRepository : TaskRepository {
-    override suspend fun getTasks(mode: WorkMode): List<WarehouseTask> {
+    override suspend fun getTasks(type: TaskType): List<WarehouseTask> {
         delay(700)
-        return tasks.filter { it.mode == mode }
+        return tasks.filter { it.type == type }
     }
 
     private val tasks = listOf(
         WarehouseTask(
-            id = "1",
+            id = 1,
             number = "A-1042",
-            title = "Приёмка поставки «СнабТорг»",
-            zone = "Зона A · ворота 3",
-            itemsCount = 24,
-            status = "Ожидает",
-            priority = "Высокий",
-            description = "Проверить количество коробок, сверить накладную и разместить паллеты на участке временного хранения.",
-            mode = WorkMode.RECEIVING,
-        ),
-        WarehouseTask(
-            id = "2",
-            number = "A-1043",
-            title = "Приёмка возврата от клиента",
-            zone = "Зона B · ворота 1",
-            itemsCount = 8,
-            status = "В работе",
-            priority = "Средний",
-            description = "Осмотреть возвращённый товар, зафиксировать повреждения и передать данные кладовщику.",
-            mode = WorkMode.RECEIVING,
-        ),
-        WarehouseTask(
-            id = "3",
-            number = "P-2071",
-            title = "Размещение паллет на стеллажах",
-            zone = "Склад · ряд 4",
-            itemsCount = 18,
+            cell = "A-12-03",
+            type = TaskType.PLACE,
+            quantity = 24,
+            timestamp = 1796451300000,
+            unit = "шт.",
+            title = "Вода питьевая",
             status = "Новое",
-            priority = "Средний",
-            description = "Распределить паллеты по ячейкам согласно адресному хранению и подтвердить размещение в системе.",
-            mode = WorkMode.PLACEMENT,
+            description = "SKU: SKU-0001 · Штрихкод: 2000000000015",
         ),
         WarehouseTask(
-            id = "4",
+            id = 2,
+            number = "A-1043",
+            cell = "B-04-01",
+            type = TaskType.PLACE,
+            quantity = 8,
+            timestamp = 1796456400000,
+            unit = "шт.",
+            title = "Рис длиннозёрный",
+            status = "Выполнено",
+            description = "SKU: SKU-0002 · Штрихкод: 2000000000022",
+        ),
+        WarehouseTask(
+            id = 3,
+            number = "P-2071",
+            cell = "C-07-02 → D-01-01",
+            type = TaskType.MOVE,
+            quantity = 18,
+            timestamp = 1796461200000,
+            unit = "шт.",
+            title = "Сахар-песок",
+            status = "Новое",
+            description = "SKU: SKU-0003 · Штрихкод: 2000000000039",
+        ),
+        WarehouseTask(
+            id = 4,
             number = "P-2072",
-            title = "Перемещение товара в зону B",
-            zone = "Зона B · ряд 2",
-            itemsCount = 11,
-            status = "Ожидает",
-            priority = "Низкий",
-            description = "Переместить товар для пополнения зоны комплектации и обновить остатки на ячейках.",
-            mode = WorkMode.PLACEMENT,
+            cell = "B-02-05 → B-02-06",
+            type = TaskType.MOVE,
+            quantity = 11,
+            timestamp = 1796535000000,
+            unit = "шт.",
+            title = "Мука пшеничная",
+            status = "Отменено",
+            description = "SKU: SKU-0004 · Штрихкод: 2000000000046",
         ),
         WarehouseTask(
-            id = "5",
+            id = 5,
             number = "S-8821",
-            title = "Отгрузка заказа «Меркурий»",
-            zone = "Зона отгрузки · док 2",
-            itemsCount = 12,
-            status = "Срочно",
-            priority = "Высокий",
-            description = "Собрать заказ, проверить маркировку и передать паллету водителю до 14:00.",
-            mode = WorkMode.SHIPPING,
+            cell = "D-01-04",
+            type = TaskType.PICK,
+            quantity = 12,
+            timestamp = 1796554800000,
+            unit = "шт.",
+            title = "Кофе молотый",
+            status = "Новое",
+            description = "SKU: SKU-0005 · Штрихкод: 2000000000053",
         ),
         WarehouseTask(
-            id = "6",
+            id = 6,
             number = "S-8822",
-            title = "Сборка заказа для «Вектор»",
-            zone = "Зона C · ряд 2",
-            itemsCount = 7,
-            status = "Ожидает",
-            priority = "Низкий",
-            description = "Подготовить товар к отгрузке, упаковать хрупкие позиции и распечатать сопроводительные документы.",
-            mode = WorkMode.SHIPPING,
+            cell = "C-02-01",
+            type = TaskType.PICK,
+            quantity = 7,
+            timestamp = 1796618700000,
+            unit = "шт.",
+            title = "Чай чёрный",
+            status = "Выполнено",
+            description = "SKU: SKU-0006 · Штрихкод: 2000000000060",
         ),
     )
 }

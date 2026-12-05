@@ -19,6 +19,10 @@ android {
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
+        // Базовый URL REST API. По умолчанию включён демо-режим (example.com);
+        // для реального бэкенда собирайте так:
+        // ./gradlew assembleDebug -PAPI_BASE_URL=http://10.0.2.2:8000/
+        // (10.0.2.2 — localhost компьютера из Android-эмулятора)
         val apiBaseUrl = providers.gradleProperty("API_BASE_URL")
             .orElse("https://example.com/api/")
             .get()
@@ -65,7 +69,6 @@ dependencies {
     implementation(libs.retrofit)
     implementation(libs.retrofit.converter.gson)
     implementation(libs.gson)
-    implementation("androidx.appcompat:appcompat:1.7.1")
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)

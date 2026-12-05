@@ -7,6 +7,12 @@ import androidx.core.content.ContextCompat
 import androidx.core.graphics.ColorUtils
 import com.onestankin.smartWH.R
 
+/**
+ * Цветовая метка статуса задания.
+ *
+ * Бэкенд отдаёт машинные статусы, а маппер переводит их в русский текст,
+ * поэтому здесь достаточно искать характерные части слов.
+ */
 object StatusStyle {
 
     private const val CHIP_ALPHA = 0x33
@@ -31,28 +37,11 @@ object StatusStyle {
         }
     }
 
-    @ColorRes
-    fun priorityColorRes(priority: String): Int {
-        val value = priority.lowercase()
-        return when {
-            containsAny(value, "высок", "критич") -> R.color.accent_red
-            containsAny(value, "средн") -> R.color.accent_orange
-            containsAny(value, "низк") -> R.color.accent_gray
-            else -> R.color.text_secondary
-        }
-    }
-
     fun applyStatusChip(textView: TextView, status: String) {
         val color = ContextCompat.getColor(textView.context, colorRes(status))
         textView.setTextColor(color)
         textView.backgroundTintList = ColorStateList.valueOf(
             ColorUtils.setAlphaComponent(color, CHIP_ALPHA)
-        )
-    }
-
-    fun applyPriority(textView: TextView, priority: String) {
-        textView.setTextColor(
-            ContextCompat.getColor(textView.context, priorityColorRes(priority))
         )
     }
 

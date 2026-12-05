@@ -8,23 +8,23 @@
     <string name="tasks_mode_label">Режим работы</string>
     <string name="tasks_table_header">ЗАДАНИЕ</string>
     <string name="tasks_total">Всего: %1$d</string>
-    <string name="mode_receiving">Приёмка</string>
-    <string name="mode_placement">Размещение</string>
-    <string name="mode_shipping">Отгрузка</string>
+    <string name="type_place">Размещение</string>
+    <string name="type_move">Перемещение</string>
+    <string name="type_pick">Отбор</string>
     <string name="loading_tasks">Загрузка заданий…</string>
     <string name="empty_tasks">Для этого режима пока нет заданий</string>
     <string name="error_tasks">Не удалось загрузить задания</string>
     <string name="retry">Повторить</string>
-    <string name="items_short">%1$d поз.</string>
+    <string name="items_short">%1$d %2$s</string>
     <string name="task_number_format">№ %1$s</string>
 
     <!-- Карточка задания -->
-    <string name="label_zone">Зона</string>
-    <string name="label_priority">Приоритет</string>
-    <string name="label_items">Позиций</string>
-    <string name="label_mode">Режим</string>
+    <string name="label_zone">Ячейка</string>
+    <string name="label_items">Количество</string>
+    <string name="label_mode">Тип задания</string>
     <string name="details_info_section">ИНФОРМАЦИЯ</string>
     <string name="details_description_section">ОПИСАНИЕ</string>
+    <string name="details_created">Создано: %1$s</string>
     <string name="close">Закрыть</string>
 
     <!-- Настройки -->

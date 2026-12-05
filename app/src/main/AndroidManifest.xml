@@ -4,8 +4,11 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
 
+    <!-- Бэкенд для хакатона запускается по HTTP на локальном IP,
+         поэтому разрешаем cleartext-трафик. -->
     <application
         android:name=".SmartWarehouseApplication"
+        android:usesCleartextTraffic="true"
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"

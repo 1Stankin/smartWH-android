@@ -122,38 +122,6 @@
                     android:layout_width="110dp"
                     android:layout_height="wrap_content"
                     android:fontFamily="@font/onest_regular"
-                    android:text="@string/label_priority"
-                    android:textColor="@color/text_secondary"
-                    android:textSize="12sp" />
-
-                <TextView
-                    android:id="@+id/detailsPriority"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:fontFamily="@font/onest_semibold"
-                    android:textColor="@color/text_primary"
-                    android:textSize="14sp" />
-
-            </LinearLayout>
-
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:background="@color/divider" />
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:paddingTop="11dp"
-                android:paddingBottom="11dp">
-
-                <TextView
-                    android:layout_width="110dp"
-                    android:layout_height="wrap_content"
-                    android:fontFamily="@font/onest_regular"
                     android:text="@string/label_items"
                     android:textColor="@color/text_secondary"
                     android:textSize="12sp" />

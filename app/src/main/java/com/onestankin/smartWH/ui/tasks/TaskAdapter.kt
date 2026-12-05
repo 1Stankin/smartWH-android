@@ -11,6 +11,9 @@ import com.onestankin.smartWH.data.model.WarehouseTask
 import com.onestankin.smartWH.databinding.ItemTaskBinding
 import com.onestankin.smartWH.ui.common.StatusStyle
 
+/**
+ * Карточка задания в новом списке: номер, товар, ячейка, количество и статус.
+ */
 class TaskAdapter(
     private val onTaskClick: (WarehouseTask) -> Unit,
 ) : ListAdapter<WarehouseTask, TaskAdapter.TaskViewHolder>(DiffCallback) {
@@ -32,11 +35,15 @@ class TaskAdapter(
         fun bind(task: WarehouseTask) {
             val context = binding.root.context
 
-            binding.taskNumber.text = task.number
+            binding.taskNumber.text = context.getString(R.string.task_number_format, task.number)
             binding.taskTitle.text = task.title
-            binding.taskZone.text = task.zone
+            binding.taskZone.text = task.cell
             binding.taskStatus.text = task.status
-            binding.taskItems.text = context.getString(R.string.items_short, task.itemsCount)
+            binding.taskItems.text = context.getString(
+                R.string.items_short,
+                task.quantity,
+                task.unit,
+            )
 
             binding.statusStripe.setBackgroundColor(
                 ContextCompat.getColor(context, StatusStyle.colorRes(task.status))
