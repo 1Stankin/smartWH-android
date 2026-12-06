@@ -1,0 +1,64 @@
+<resources>
+    <dimen name="invite_scan_frame">240dp</dimen>
+    <string name="account_title">Учётная запись</string>
+    <string name="account_login_tab">Вход</string>
+    <string name="account_register_tab">Регистрация</string>
+    <string name="account_sign_in">Войти</string>
+    <string name="account_register">Зарегистрироваться</string>
+    <string name="account_sign_out">Выйти из аккаунта</string>
+    <string name="account_server">Сервер склада · %1$s</string>
+    <string name="account_server_demo">Демонстрационный режим</string>
+    <string name="account_configure">Настроить сервер</string>
+    <string name="account_setup_hint">Очередь доступна гостю. Для передачи пароля и сеанса нужен HTTPS. По USB с adb reverse используйте http://127.0.0.1:8000/.</string>
+    <string name="account_scan_heading">QR регистрации</string>
+    <string name="account_scan_hint">Наведите камеру на QR-код в разделе «Сотрудники» на мониторе</string>
+    <string name="account_wrong_qr">Нужен QR-код регистрации сотрудника из настольного приложения</string>
+    <string name="account_scan_button">Сканировать QR с монитора</string>
+    <string name="account_code_hint">Или введите код вручную</string>
+    <string name="account_full_name">Имя сотрудника</string>
+    <string name="account_login_field">Логин</string>
+    <string name="account_password">Пароль</string>
+    <string name="account_registration_password">Пароль (от 10 символов)</string>
+    <string name="account_missing_code">Введите 12 символов кода или отсканируйте QR с монитора</string>
+    <string name="account_missing_name">Введите имя сотрудника</string>
+    <string name="account_missing_login">Введите логин</string>
+    <string name="account_missing_password">Введите пароль</string>
+    <string name="account_password_short">Длина пароля — от 10 символов</string>
+    <string name="account_logout_local">Вы вышли из аккаунта на этом устройстве. Сервер не подтвердил завершение сеанса.</string>
+    <string name="account_network_error">Не удалось связаться с сервером. Проверьте подключение и повторите попытку.</string>
+    <string name="account_register_unknown">Ответ сервера не получен. Попробуйте войти с указанными логином и паролем. Если вход не удастся, повторите регистрацию.</string>
+    <string name="account_busy">Ожидание ответа сервера…</string>
+    <string name="legacy_account">%1$s\nСохранён сеанс предыдущей версии. Логин, роль и срок действия будут видны после следующего входа.</string>
+    <string name="task_legacy_employee">Исполнитель: %1$s</string>
+    <string name="active_account">%1$s · %2$s\n%3$s. Сеанс активен до %4$s</string>
+    <string name="role_admin">Администратор</string>
+    <string name="role_employee">Сотрудник</string>
+    <string name="task_employee">Исполнитель: %1$s · %2$s</string>
+    <string name="guest_status">Гость · движение будет записано без имени</string>
+    <string name="session_expired">Сеанс завершён</string>
+    <string name="choose_operator">Войдите снова или выберите гостевой режим. В гостевом режиме имя исполнителя не попадёт в журнал.</string>
+    <string name="continue_as_guest">Продолжить как гость</string>
+    <string name="task_already_completed">Задание уже выполнено (%1$s). Повторного движения нет.</string>
+    <string name="task_stale">Задание устарело. Выберите его заново в обновлённой очереди.</string>
+    <string name="tasks_loaded">Загружено заданий: %1$d. Доступны ещё задания</string>
+    <string name="queue_load_more">Загрузить ещё задания</string>
+    <string name="queue_page_retry">Не удалось загрузить задания. Повторить</string>
+    <string name="account_scanned">Код считан. Проверьте данные и нажмите «Зарегистрироваться».</string>
+    <style name="Widget.SmartWH.AccountField" parent="Widget.MaterialComponents.TextInputLayout.OutlinedBox">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">12dp</item>
+        <item name="boxCornerRadiusTopStart">10dp</item>
+        <item name="boxCornerRadiusTopEnd">10dp</item>
+        <item name="boxCornerRadiusBottomStart">10dp</item>
+        <item name="boxCornerRadiusBottomEnd">10dp</item>
+    </style>
+    <style name="Widget.SmartWH.AccountInput" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:fontFamily">@font/onest_regular</item>
+        <item name="android:singleLine">true</item>
+        <item name="android:imeOptions">actionNext</item>
+        <item name="android:minHeight">48dp</item>
+    </style>
+</resources>

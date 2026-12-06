@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="warehouse_demo_button">Посмотреть примеры заданий без сервера</string>
+    <string name="cell_scanner_title">Сканировать QR ячейки</string>
+    <string name="cell_scan_hint">Наведите рамку на QR-код складской ячейки</string>
+    <string name="cell_wrong_label">Это не этикетка ячейки. Наведите камеру на QR-код с адресом.</string>
+    <string name="product_wrong_label">Это не этикетка товара. Отсканируйте штрихкод или QR-код товара.</string>
+    <string name="cell_optional_address">Адрес по этикетке (необязательно)</string>
+    <string name="cell_unexpected_address">Другая ячейка: %1$s. Адрес задания: %2$s.</string>
+</resources>

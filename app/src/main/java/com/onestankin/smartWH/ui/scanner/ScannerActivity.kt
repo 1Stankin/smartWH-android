@@ -42,7 +42,25 @@ class ScannerActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityScannerBinding
     private val cameraExecutor = Executors.newSingleThreadExecutor()
-    private val scanner = lazy { createProductBarcodeScanner() }
+    private val mode by lazy {
+        when {
+            intent.getBooleanExtra(EXTRA_INVITATION, false) -> LabelMode.INVITATION
+            intent.getBooleanExtra(EXTRA_CELL, false) -> LabelMode.CELL
+            else -> LabelMode.PRODUCT
+        }
+    }
+    private val scanHint get() = when (mode) {
+        LabelMode.INVITATION -> R.string.account_scan_hint
+        LabelMode.CELL -> R.string.cell_scan_hint
+        LabelMode.PRODUCT -> R.string.task_scan_hint
+    }
+    private val scanner = lazy {
+        if (mode != LabelMode.PRODUCT) {
+            createQrScanner()
+        } else {
+            createProductBarcodeScanner()
+        }
+    }
     // ML Kit reports coordinates in the full media image after rotation.
     private val imageTransform = ImageProxyTransformFactory().apply {
         isUsingRotationDegrees = true
@@ -64,6 +82,14 @@ class ScannerActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivityScannerBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        if (mode != LabelMode.PRODUCT) {
+            binding.scannerHeading.setText(if (mode == LabelMode.CELL) R.string.cell_scanner_title else R.string.account_scan_heading)
+            binding.hintText.setText(scanHint)
+            binding.scanTarget.setImageResource(R.drawable.invite_scan_target)
+            binding.scanTarget.layoutParams = binding.scanTarget.layoutParams.apply {
+                height = resources.getDimensionPixelSize(R.dimen.invite_scan_frame)
+            }
+        }
         binding.closeButton.setOnClickListener { finish() }
         binding.retryCamera.setOnClickListener { openScanner() }
         binding.manualEntry.setOnClickListener {
@@ -128,7 +154,7 @@ class ScannerActivity : AppCompatActivity() {
                     fail(R.string.scanner_camera_failed)
                 }
                 ScannerCameraStatus.RECOVERING -> showStatus(R.string.scanner_recovering, true)
-                ScannerCameraStatus.READY -> showStatus(R.string.task_scan_hint, false)
+                ScannerCameraStatus.READY -> showStatus(scanHint, false)
                 ScannerCameraStatus.CONNECTING -> showStatus(R.string.scanner_connecting, false)
             }
         }
@@ -164,7 +190,7 @@ class ScannerActivity : AppCompatActivity() {
 
     private fun selectResult(source: OutputTransform, detected: List<Pair<String, RectF>>) {
         if (detected.isEmpty()) {
-            showStatus(R.string.task_scan_hint, false)
+            showStatus(scanHint, false)
             return
         }
         val preview = binding.previewView
@@ -172,12 +198,20 @@ class ScannerActivity : AppCompatActivity() {
         val coordinates = Matrix()
         CoordinateTransform(source, target).transform(coordinates)
         val frame = binding.scanTarget.targetBoundsIn(preview)
-        val codes = codesInsideFrame(detected, coordinates, frame)
-        if (codes.size == 1) {
-            setResult(Activity.RESULT_OK, Intent().putExtra(EXTRA_CODE, codes.single()))
+        val inFrame = codesInsideFrame(detected, coordinates, frame)
+        if (inFrame.size != 1) {
+            showStatus(if (inFrame.isEmpty()) scanHint else R.string.scanner_ambiguous, false)
+            return
+        }
+        val value = mode.decode(inFrame.single())
+        if (value != null) {
+            setResult(Activity.RESULT_OK, Intent().putExtra(EXTRA_CODE, value))
+            finish()
+        } else if (mode == LabelMode.PRODUCT) {
+            setResult(RESULT_WRONG_LABEL)
             finish()
         } else {
-            showStatus(if (codes.isEmpty()) R.string.task_scan_hint else R.string.scanner_ambiguous, false)
+            showStatus(if (mode == LabelMode.CELL) R.string.cell_wrong_label else R.string.account_wrong_qr, false)
         }
     }
 
@@ -213,8 +247,11 @@ class ScannerActivity : AppCompatActivity() {
     }
 
     companion object {
+        const val EXTRA_INVITATION = "scan_employee_invitation"
+        const val EXTRA_CELL = "scan_cell_address"
         const val EXTRA_CODE = "scanned_code"
         const val RESULT_MANUAL_ENTRY = Activity.RESULT_FIRST_USER
+        const val RESULT_WRONG_LABEL = Activity.RESULT_FIRST_USER + 1
         private const val TAG = "SmartWH.Scanner"
     }
 }
@@ -227,6 +264,10 @@ internal fun CameraState.scannerStatus(): ScannerCameraStatus = when {
     type == CameraState.Type.OPEN -> ScannerCameraStatus.READY
     else -> ScannerCameraStatus.CONNECTING
 }
+
+internal fun createQrScanner(): BarcodeScanner = BarcodeScanning.getClient(
+    BarcodeScannerOptions.Builder().setBarcodeFormats(Barcode.FORMAT_QR_CODE).build()
+)
 
 internal fun createProductBarcodeScanner(): BarcodeScanner {
     val options = BarcodeScannerOptions.Builder()

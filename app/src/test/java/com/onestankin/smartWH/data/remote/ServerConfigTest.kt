@@ -6,6 +6,13 @@ import org.junit.Test
 
 class ServerConfigTest {
     @Test
+    fun firstLaunchRequiresAnExplicitChoiceOnlyWithoutARealServer() {
+        assertTrue(ServerConfig.requiresServerChoice(false, ServerConfig.DEMO_URL))
+        assertFalse(ServerConfig.requiresServerChoice(true, ServerConfig.DEMO_URL))
+        assertFalse(ServerConfig.requiresServerChoice(false, "http://127.0.0.1:8000/"))
+    }
+
+    @Test
     fun acceptsWarehouseBaseAddressesWithPortsAndPaths() {
         assertTrue(ServerConfig.isValid("http://127.0.0.1:8000"))
         assertTrue(ServerConfig.isValid("https://warehouse.example/api/"))

@@ -47,8 +47,15 @@
 
         <activity
             android:name=".ui.tasks.TaskActivity"
+            android:windowSoftInputMode="adjustResize"
             android:exported="false"
             android:screenOrientation="portrait"
+            android:theme="@style/Theme.SmartWH" />
+
+        <activity
+            android:name=".ui.settings.AccountActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize"
             android:theme="@style/Theme.SmartWH" />
 
         <activity

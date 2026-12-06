@@ -12,6 +12,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.doOnPreDraw
 import androidx.core.view.updatePadding
 import androidx.fragment.app.Fragment
+import com.onestankin.smartWH.data.remote.ServerConfig
 import com.onestankin.smartWH.databinding.ActivityMainBinding
 import com.onestankin.smartWH.ui.settings.SettingsFragment
 import com.onestankin.smartWH.ui.settings.ThemeSettings
@@ -62,12 +63,14 @@ class MainActivity : AppCompatActivity() {
             R.id.navigation_tasks
         ) ?: R.id.navigation_tasks
 
+        if (ServerConfig.needsSetup) selectedTab = R.id.navigation_settings
         if (savedInstanceState == null) {
             showSection(fragmentFor(selectedTab))
         }
 
         applySelectedTab(selectedTab)
 
+        binding.navigationTasks.isEnabled = !ServerConfig.needsSetup
         binding.navigationTasks.setOnClickListener {
             selectTab(R.id.navigation_tasks)
         }
@@ -116,6 +119,11 @@ class MainActivity : AppCompatActivity() {
                 }
                 .start()
         }
+    }
+
+    internal fun openConfiguredWarehouse() {
+        binding.navigationTasks.isEnabled = true
+        selectTab(R.id.navigation_tasks)
     }
 
     private fun selectTab(itemId: Int) {

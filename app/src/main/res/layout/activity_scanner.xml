@@ -33,6 +33,7 @@
             app:iconTint="@color/ui_accent" />
 
         <TextView
+            android:id="@+id/scannerHeading"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"

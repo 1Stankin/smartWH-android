@@ -1,6 +1,7 @@
 package com.onestankin.smartWH.data.remote
 
 import android.content.Context
+import androidx.core.content.edit
 import com.onestankin.smartWH.BuildConfig
 
 /**
@@ -9,6 +10,7 @@ import com.onestankin.smartWH.BuildConfig
  */
 object ServerConfig {
 
+    const val DEMO_URL = "https://example.com/api/"
     private const val PREFS = "smartwh_settings"
     private const val KEY_BASE_URL = "base_url"
 
@@ -16,6 +18,7 @@ object ServerConfig {
 
     fun init(context: Context) {
         appContext = context.applicationContext
+        EmployeeAccount.init(appContext)
     }
 
     val defaultBaseUrl: String = BuildConfig.API_BASE_URL
@@ -26,17 +29,26 @@ object ServerConfig {
             return normalize(saved ?: defaultBaseUrl)
         }
         set(value) {
-            prefs().edit().putString(KEY_BASE_URL, normalize(value)).apply()
+            val configured = normalize(value)
+            if (configured != baseUrl) EmployeeAccount.clear()
+            prefs().edit { putString(KEY_BASE_URL, configured) }
             ApiClient.invalidate()
         }
 
     fun reset() {
-        prefs().edit().remove(KEY_BASE_URL).apply()
+        if (baseUrl != normalize(defaultBaseUrl)) EmployeeAccount.clear()
+        prefs().edit { remove(KEY_BASE_URL) }
         ApiClient.invalidate()
     }
 
     val isDemo: Boolean
         get() = baseUrl.startsWith("https://example.com/")
+
+    val needsSetup: Boolean
+        get() = requiresServerChoice(prefs().contains(KEY_BASE_URL), defaultBaseUrl)
+
+    internal fun requiresServerChoice(hasSavedUrl: Boolean, buildUrl: String): Boolean =
+        !hasSavedUrl && buildUrl.startsWith("https://example.com/")
 
     private fun prefs() = appContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
@@ -57,7 +69,7 @@ object ServerConfig {
         return runCatching { java.net.URI(value) }
             .map { uri ->
                 !uri.host.isNullOrBlank() && (uri.port == -1 || uri.port in 1..65535) &&
-                    uri.rawQuery == null && uri.rawFragment == null
+                    uri.rawUserInfo == null && uri.rawQuery == null && uri.rawFragment == null
             }
             .getOrDefault(false)
     }

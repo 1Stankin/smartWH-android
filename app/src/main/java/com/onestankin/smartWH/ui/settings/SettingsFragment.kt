@@ -1,10 +1,12 @@
 package com.onestankin.smartWH.ui.settings
 
+import android.content.Intent
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.fragment.app.Fragment
 import com.onestankin.smartWH.BuildConfig
 import com.onestankin.smartWH.MainActivity
@@ -20,6 +22,15 @@ class SettingsFragment : Fragment() {
 
     private var themeSwitchAnimator: SegmentSwitchAnimator? = null
     private var pendingThemeApply: Runnable? = null
+
+    private val accountLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+        if (it.resultCode == AccountActivity.RESULT_CONFIGURE_SERVER) {
+            _binding?.serverUrlInput?.let { input ->
+                input.requestFocus()
+                input.selectAll()
+            }
+        }
+    }
 
     private val buttonModes = mapOf(
         R.id.themeLight to ThemeSettings.MODE_LIGHT,
@@ -44,7 +55,16 @@ class SettingsFragment : Fragment() {
 
         binding.versionValue.text = getString(R.string.settings_version_format, BuildConfig.VERSION_NAME)
 
-        binding.serverUrlInput.setText(ServerConfig.baseUrl)
+        binding.openAccount.setOnClickListener {
+            accountLauncher.launch(Intent(requireContext(), AccountActivity::class.java))
+        }
+
+        val firstConnection = ServerConfig.needsSetup
+        binding.serverUrlInput.setText(ServerConfig.baseUrl.takeUnless { ServerConfig.isDemo })
+        binding.demoButton.setOnClickListener {
+            ServerConfig.baseUrl = ServerConfig.DEMO_URL
+            (requireActivity() as MainActivity).openConfiguredWarehouse()
+        }
 
         binding.saveServerButton.setOnClickListener {
             val raw = binding.serverUrlInput.text?.toString().orEmpty().trim()
@@ -63,6 +83,7 @@ class SettingsFragment : Fragment() {
                 R.string.settings_server_saved,
                 Toast.LENGTH_SHORT
             ).show()
+            if (firstConnection) (requireActivity() as MainActivity).openConfiguredWarehouse()
         }
 
         themeSwitchAnimator = SegmentSwitchAnimator(
