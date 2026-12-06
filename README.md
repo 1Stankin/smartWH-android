@@ -2,7 +2,7 @@
 
 Приложение кладовщика для проекта **Smart Warehouse** команды «1Станкин», Hack iN Home 2026. Оператор создаёт задание на компьютере. Кладовщик на телефоне сверяет товар и адрес, указывает фактическое количество и подтверждает операцию. Карта и журнал на компьютере обновляются по данным общего сервера.
 
-[Документация SmartWH](https://1stankin.github.io/smartwh-site/ru/) · [Скачать подписанный APK](https://github.com/1Stankin/smartWH-android/releases/download/v1.0.0/SmartWH-Android-1.0.0.apk) · [Контрольная сумма SHA-256](https://github.com/1Stankin/smartWH-android/releases/download/v1.0.0/SmartWH-Android-1.0.0.apk.sha256) · [Сервер 1.0.0](https://github.com/1Stankin/smartWH-backend/releases/tag/v1.0.0) · [Клиент оператора 1.0.0](https://github.com/1Stankin/smartWH-desktop/releases/tag/v1.0.0) · [Видео и презентация](https://github.com/1Stankin/smartWH-docs/releases/tag/v1.0.0)
+[Документация SmartWH](https://1stankin.github.io/smartWH-docs/ru/) · [Скачать подписанный APK](https://github.com/1Stankin/smartWH-android/releases/download/v1.0.0/SmartWH-Android-1.0.0.apk) · [Контрольная сумма SHA-256](https://github.com/1Stankin/smartWH-android/releases/download/v1.0.0/SmartWH-Android-1.0.0.apk.sha256) · [Сервер 1.0.0](https://github.com/1Stankin/smartWH-backend/releases/tag/v1.0.0) · [Клиент оператора 1.0.0](https://github.com/1Stankin/smartWH-desktop/releases/tag/v1.0.0) · [Видео и презентация](https://github.com/1Stankin/smartWH-docs/releases/tag/v1.0.0)
 
 ## Установка и первый запуск
 
@@ -98,4 +98,4 @@ adb reverse tcp:8010 tcp:8010
 
 В Windows PowerShell замените `./gradlew` на `.\gradlew.bat`. Отладочный APK появится в `app/build/outputs/apk/debug/app-debug.apk`. Чтобы задать исходный адрес при сборке, выполните `./gradlew assembleDebug -PAPI_BASE_URL=https://warehouse.example/`, подставив адрес своего сервера с завершающим слешем.
 
-Для инструментальных тестов используйте отдельное тестовое устройство или эмулятор и команду `./gradlew connectedDebugAndroidTest`. Камеру, микрофон и озвучивание проверьте на телефоне. Для ручного прогона см. [руководство кладовщика](https://1stankin.github.io/smartwh-site/ru/storekeeper/) и [сценарий демонстрации](https://1stankin.github.io/smartwh-site/ru/demo/).
+Для инструментальных тестов используйте отдельное тестовое устройство или эмулятор и команду `./gradlew connectedDebugAndroidTest`. Камеру, микрофон и озвучивание проверьте на телефоне. Для ручного прогона см. [руководство кладовщика](https://1stankin.github.io/smartWH-docs/ru/storekeeper/) и [сценарий демонстрации](https://1stankin.github.io/smartWH-docs/ru/demo/).
