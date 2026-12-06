@@ -13,8 +13,13 @@ import com.onestankin.smartWH.data.remote.dto.ScanRequest
 import com.onestankin.smartWH.data.remote.dto.TaskDto
 import com.onestankin.smartWH.data.remote.dto.ScannedProductDto
 import com.onestankin.smartWH.data.remote.toApiException
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import retrofit2.HttpException
+import java.io.EOFException
 import java.io.IOException
+import java.net.SocketException
+import java.net.SocketTimeoutException
 
 class RemoteTaskRepository(
     private val apiProvider: () -> WarehouseApi = { ApiClient.warehouseApi },
@@ -40,7 +45,7 @@ class RemoteTaskRepository(
         return toDomain()
     }
 
-    override suspend fun getPage(type: TaskType, beforeId: Long?): TaskPage = request {
+    override suspend fun getPage(type: TaskType, beforeId: Long?): TaskPage = read {
         val response = getTasks(type = type.apiValue, beforeId = beforeId)
         val rows = response.tasks ?: invalidResponse()
         val resetToken = response.resetToken?.takeIf { it.isNotBlank() } ?: invalidResponse()
@@ -52,7 +57,7 @@ class RemoteTaskRepository(
         TaskPage(rows.map { it.checkedTask() }, next, resetToken)
     }
 
-    override suspend fun getTask(id: Long): WarehouseTask = request {
+    override suspend fun getTask(id: Long): WarehouseTask = read {
         getTask(id).checkedTask().also { if (it.id != id) invalidResponse() }
     }
 
@@ -82,8 +87,22 @@ class RemoteTaskRepository(
         response
     }
 
-    override suspend fun getCellStock(address: String): CellStockDto = request {
+    override suspend fun getCellStock(address: String): CellStockDto = read {
         this.getCellStock(address)
+    }
+
+    // После простоя соединение может быть уже закрыто сервером. Повторяем только GET
+    // и на том же экземпляре API, чтобы не перенести запрос на другой склад.
+    private suspend fun <T> read(block: suspend WarehouseApi.() -> T): T = request {
+        try {
+            block()
+        } catch (error: IOException) {
+            if (error !is SocketException && error !is SocketTimeoutException &&
+                error !is EOFException && error.cause !is EOFException
+            ) throw error
+            currentCoroutineContext().ensureActive()
+            block()
+        }
     }
 
     private suspend fun <T> request(block: suspend WarehouseApi.() -> T): T =

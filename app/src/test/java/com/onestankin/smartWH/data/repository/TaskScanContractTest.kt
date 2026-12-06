@@ -1,6 +1,7 @@
 package com.onestankin.smartWH.data.repository
 
 import com.google.gson.JsonParser
+import com.onestankin.smartWH.data.model.TaskType
 import com.onestankin.smartWH.data.remote.ApiException
 import com.onestankin.smartWH.data.remote.WarehouseApi
 import kotlinx.coroutines.runBlocking
@@ -16,16 +17,18 @@ import org.junit.Assert.assertThrows
 import org.junit.Test
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
+import java.net.SocketException
 
 class TaskScanContractTest {
 
     private val uid = "0123456789abcdef0123456789abcdef"
     private val requests = mutableListOf<Request>()
 
-    private fun repository(status: Int, json: String): RemoteTaskRepository {
+    private fun repository(status: Int, json: String, disconnects: Int = 0): RemoteTaskRepository {
         val client = OkHttpClient.Builder().addInterceptor { chain ->
             val request = chain.request()
             requests.add(request)
+            if (requests.size <= disconnects) throw SocketException("Connection reset")
             Response.Builder()
                 .request(request)
                 .protocol(Protocol.HTTP_1_1)
@@ -131,5 +134,35 @@ class TaskScanContractTest {
         assertEquals("snapshot", page.resetToken)
         assertEquals("10", requests.single().url().queryParameter("before_id"))
         assertEquals("50", requests.single().url().queryParameter("limit"))
+    }
+
+    @Test
+    fun reconnectsOnceToReadTheSameQueuePage() = runBlocking {
+        val repo = repository(200, """{"tasks":[],"reset_token":"same","has_more":false}""", disconnects = 1)
+        val page = repo.getPage(TaskType.PLACE, 12)
+        assertEquals("same", page.resetToken)
+        assertEquals(listOf("GET", "GET"), requests.map { it.method() })
+        assertEquals(requests.first().url(), requests.last().url())
+        assertEquals("12", requests.last().url().queryParameter("before_id"))
+    }
+
+    @Test
+    fun repeatedDisconnectStopsAfterTwoReads() {
+        val repo = repository(200, "{}", disconnects = 3)
+        val error = assertThrows(ApiException::class.java) {
+            runBlocking { repo.getPage(TaskType.MOVE) }
+        }
+        assertEquals("network_error", error.code)
+        assertEquals(2, requests.size)
+    }
+
+    @Test
+    fun lostConfirmationResponseNeverReplaysThePost() {
+        val repo = repository(200, "{}", disconnects = 1)
+        val error = assertThrows(ApiException::class.java) {
+            runBlocking { repo.confirmTask(7, uid, 1, null) }
+        }
+        assertEquals(true, error.outcomeUnknown)
+        assertEquals("POST", requests.single().method())
     }
 }
