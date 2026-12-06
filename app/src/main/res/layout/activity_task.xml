@@ -80,6 +80,14 @@
             </LinearLayout>
 
             <TextView
+                android:id="@+id/operatorText"
+                style="@style/PickCaption"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:accessibilityLiveRegion="polite" />
+
+            <TextView
                 android:id="@+id/titleText"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -145,6 +153,15 @@
                         android:textColor="@color/text_primary"
                         android:textSize="28sp" />
                 </LinearLayout>
+
+                <ImageButton
+                    android:id="@+id/scanCell"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/cell_scanner_title"
+                    android:src="@drawable/ui_scan"
+                    app:tint="@color/ui_accent" />
 
                 <ImageButton
                     android:id="@+id/editAddress"

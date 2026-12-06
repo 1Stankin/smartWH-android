@@ -80,6 +80,8 @@ class TasksFragment : Fragment() {
             changeDuration = 220L
         }
 
+        binding.moreTasks.setOnClickListener { viewModel.loadMore() }
+
         binding.retryButton.setOnClickListener {
             viewModel.refresh()
         }
@@ -118,6 +120,7 @@ class TasksFragment : Fragment() {
 
                 launch {
                     viewModel.isRefreshing.collect { refreshing ->
+                        binding.moreTasks.isEnabled = !refreshing
                         binding.refreshButton.isEnabled = !refreshing
                         binding.refreshIndicator.visibility =
                             if (refreshing) View.VISIBLE else View.INVISIBLE
@@ -164,11 +167,17 @@ class TasksFragment : Fragment() {
         binding.taskCount.isVisible =
             state is TasksUiState.Success
         binding.refreshButton.isVisible = state is TasksUiState.Success
+        binding.moreTasks.isVisible = state is TasksUiState.Success && state.nextBeforeId != null
+        val failedPage = state is TasksUiState.Success && state.pageError != null
+        binding.moreTasks.setText(if (failedPage) R.string.queue_page_retry else R.string.queue_load_more)
 
         taskAdapter.submitList((state as? TasksUiState.Success)?.tasks)
         if (state is TasksUiState.Success) {
-            val countText = tasks.size.toString()
-            binding.taskCount.contentDescription = getString(R.string.tasks_total, tasks.size)
+            val hasMore = state.nextBeforeId != null
+            val countText = if (hasMore) "${tasks.size}+" else tasks.size.toString()
+            binding.taskCount.contentDescription = getString(
+                if (hasMore) R.string.tasks_loaded else R.string.tasks_total, tasks.size
+            )
             if (binding.taskCount.text != countText) {
                 binding.taskCount.animate().cancel()
 

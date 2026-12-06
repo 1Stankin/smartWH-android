@@ -19,6 +19,7 @@ import retrofit2.converter.gson.GsonConverterFactory
 
 class TaskScanContractTest {
 
+    private val uid = "0123456789abcdef0123456789abcdef"
     private val requests = mutableListOf<Request>()
 
     private fun repository(status: Int, json: String): RemoteTaskRepository {
@@ -43,6 +44,7 @@ class TaskScanContractTest {
 
     private fun assertPost(path: String, expectedJson: String) {
         val request = requests.single()
+        assertEquals(uid, request.header("X-Task-Uid"))
         assertEquals("POST", request.method())
         assertEquals(path, request.url().encodedPath())
         val body = Buffer()
@@ -53,7 +55,7 @@ class TaskScanContractTest {
     @Test
     fun scanReturnsMatchedPositionWithoutConfirming() = runBlocking {
         val repo = repository(200, """{"ok":true,"match":true,"product":{"sku":"SKU-0001","name":"Вода"}}""")
-        val product = repo.scanProduct(7, " 2000000000015 ")
+        val product = repo.scanProduct(7, " 2000000000015 ", uid)
         assertEquals("Вода", product.name)
         assertEquals("SKU-0001", product.sku)
         assertPost("/tasks/7/scan", """{"scanned_code":"2000000000015"}""")
@@ -66,7 +68,7 @@ class TaskScanContractTest {
             val json = """{"ok":false,"code":"$code","message":"Закрыто","detail":"Другой товар"}"""
             val repo = repository(status, json)
             val error = assertThrows(ApiException::class.java) {
-                runBlocking { repo.scanProduct(7, "2000000000022") }
+                runBlocking { repo.scanProduct(7, "2000000000022", uid) }
             }
             assertEquals(code, error.code)
             assertPost("/tasks/7/scan", """{"scanned_code":"2000000000022"}""")
@@ -76,18 +78,58 @@ class TaskScanContractTest {
     @Test
     fun confirmIncludesQuantityAddressAndCodeForAtomicServerCheck() = runBlocking {
         val repo = repository(200, """{"ok":true,"task":7,"moved":3}""")
-        assertEquals(3, repo.confirmTask(7, 3, "2000000000015", "A-1-2").moved)
+        assertEquals(3, repo.confirmTask(7, uid, 3, "2000000000015", "A-1-2").moved)
         assertPost("/tasks/7/confirm", """{"actual_qty":3,"scanned_code":"2000000000015","scanned_address":"A-1-2"}""")
     }
 
     @Test
     fun readsSingleTaskToResolveLostConfirmation() = runBlocking {
-        val repo = repository(200, """{"id":7,"type":"place","qty":3,"status":"done","planned_qty":8,"actual_qty":3}""")
+        val repo = repository(200, """{"id":7,"task_uid":"$uid","sku":"SKU-0001","product_name":"Вода","type":"place","qty":3,"status":"done","planned_qty":8,"actual_qty":3}""")
         val task = repo.getTask(7)
         assertEquals("Выполнено", task.status)
         assertEquals(3, task.quantity)
         val request = requests.single()
         assertEquals("GET", request.method())
         assertEquals("/tasks/7", request.url().encodedPath())
+    }
+
+    @Test
+    fun invalidUidDoesNotSendAnUnguardedRequest() {
+        val repo = repository(200, "{}")
+        val error = assertThrows(ApiException::class.java) {
+            runBlocking { repo.confirmTask(7, "", 1, null) }
+        }
+        assertEquals("stale_task", error.code)
+        assertEquals(0, requests.size)
+    }
+
+    @Test
+    fun staleServerResponseIsTerminal() {
+        val repo = repository(409, """{"code":"stale_task","detail":"Задание изменилось"}""")
+        val error = assertThrows(ApiException::class.java) {
+            runBlocking { repo.confirmTask(7, uid, 1, null) }
+        }
+        assertEquals("stale_task", error.code)
+        assertPost("/tasks/7/confirm", """{"actual_qty":1}""")
+    }
+
+    @Test
+    fun anotherTasksSuccessCannotCloseTheCard() {
+        val repo = repository(200, """{"ok":true,"task":42,"moved":1}""")
+        val error = assertThrows(ApiException::class.java) {
+            runBlocking { repo.confirmTask(7, uid, 1, null) }
+        }
+        assertEquals(true, error.outcomeUnknown)
+    }
+
+    @Test
+    fun pageUsesTheCursorAndRetainsTaskIdentity() = runBlocking {
+        val repo = repository(200, """{"tasks":[{"id":7,"task_uid":"$uid","sku":"SKU-0001","product_name":"Вода","type":"place","qty":3,"status":"new"}],"reset_token":"snapshot","has_more":true,"next_before_id":7}""")
+        val page = repo.getPage(com.onestankin.smartWH.data.model.TaskType.PLACE, 10)
+        assertEquals(uid, page.tasks.single().taskUid)
+        assertEquals(7L, page.nextBeforeId)
+        assertEquals("snapshot", page.resetToken)
+        assertEquals("10", requests.single().url().queryParameter("before_id"))
+        assertEquals("50", requests.single().url().queryParameter("limit"))
     }
 }

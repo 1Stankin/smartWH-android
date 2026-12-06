@@ -29,8 +29,8 @@ fun HttpException.toApiException(): ApiException {
     }
 
     val outcomeUnknown = code() >= 500 || code() == 408
-    return if (error != null && (error.code.isNotBlank() || error.detail.isNotBlank())) {
-        ApiException(code = error.code, message = error.detail, outcomeUnknown = outcomeUnknown)
+    return if (error != null && (!error.code.isNullOrBlank() || !error.detail.isNullOrBlank())) {
+        ApiException(code = error.code.orEmpty(), message = error.detail.orEmpty().ifBlank { message() }, outcomeUnknown = outcomeUnknown)
     } else {
         ApiException(code = "http_${code()}", message = message(), outcomeUnknown = outcomeUnknown)
     }

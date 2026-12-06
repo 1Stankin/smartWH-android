@@ -13,18 +13,19 @@ import kotlinx.coroutines.delay
  * Структура повторяет ответ API, чтобы UI работал одинаково в обоих режимах.
  */
 class DemoTaskRepository : TaskRepository {
-    override suspend fun getTasks(type: TaskType): List<WarehouseTask> {
+    override suspend fun getPage(type: TaskType, beforeId: Long?): TaskPage {
         delay(700)
-        return tasks.filter { it.type == type }
+        return TaskPage(tasks.filter { it.type == type })
     }
 
-    override suspend fun scanProduct(id: Long, code: String): ScannedProductDto = throw demoError()
+    override suspend fun scanProduct(id: Long, code: String, taskUid: String): ScannedProductDto = throw demoError()
 
     override suspend fun getTask(id: Long): WarehouseTask =
         tasks.firstOrNull { it.id == id } ?: throw ApiException("task_not_found", "Задание не найдено")
 
     override suspend fun confirmTask(
         id: Long,
+        taskUid: String,
         actualQty: Int,
         scannedCode: String?,
         scannedAddress: String?,

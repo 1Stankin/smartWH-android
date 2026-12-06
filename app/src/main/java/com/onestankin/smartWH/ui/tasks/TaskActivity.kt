@@ -4,7 +4,6 @@ import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
-import android.view.WindowManager
 import android.view.inputmethod.EditorInfo
 import android.widget.EditText
 import android.widget.Toast
@@ -26,6 +25,9 @@ import com.onestankin.smartWH.R
 import com.onestankin.smartWH.SmartWarehouseApplication
 import com.onestankin.smartWH.data.model.TaskType
 import com.onestankin.smartWH.data.model.WarehouseTask
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.onestankin.smartWH.data.remote.EmployeeAccount
+import com.onestankin.smartWH.ui.settings.AccountActivity
 import com.onestankin.smartWH.data.remote.ApiException
 import com.onestankin.smartWH.data.remote.ServerConfig
 import com.onestankin.smartWH.databinding.ActivityTaskBinding
@@ -50,6 +52,8 @@ class TaskActivity : AppCompatActivity() {
     }
 
     private var taskId: Long = 0L
+    private val taskUid by lazy { intent.getStringExtra(EXTRA_UID).orEmpty() }
+    private val taskServer by lazy { intent.getStringExtra(EXTRA_SERVER).orEmpty() }
     private var planQty: Int = 1
     private var taskType: String = ""
     private var status: String = ""
@@ -62,10 +66,10 @@ class TaskActivity : AppCompatActivity() {
     private val currentCode get() = binding.barcodeInput.text.toString().trim()
     private val confirmation: TaskConfirmationViewModel by viewModels {
         val prefs = applicationContext.getSharedPreferences("pending_confirmations", MODE_PRIVATE)
-        val key = "${ServerConfig.baseUrl}|$taskId"
+        val key = "$taskServer|$taskId|$taskUid"
         viewModelFactory {
             initializer {
-                TaskConfirmationViewModel(taskId, repository, prefs.getBoolean(key, false)) { pending ->
+                TaskConfirmationViewModel(taskId, taskUid, repository, prefs.getBoolean(key, false)) { pending ->
                     val edit = prefs.edit()
                     if (pending) edit.putBoolean(key, true) else edit.remove(key)
                     edit.apply()
@@ -80,6 +84,13 @@ class TaskActivity : AppCompatActivity() {
         ActivityResultContracts.StartActivityForResult()
     ) { result ->
         if (!editable) return@registerForActivityResult
+        if (result.resultCode == ScannerActivity.RESULT_WRONG_LABEL) {
+            binding.barcodeInput.setText("")
+            codeCheck.reject()
+            showError(getString(R.string.product_wrong_label))
+            updateControls()
+            return@registerForActivityResult
+        }
         if (result.resultCode == ScannerActivity.RESULT_MANUAL_ENTRY) {
             editBarcode()
             return@registerForActivityResult
@@ -94,13 +105,28 @@ class TaskActivity : AppCompatActivity() {
         }
     }
 
+    private val cellLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (!editable) return@registerForActivityResult
+        if (result.resultCode == ScannerActivity.RESULT_MANUAL_ENTRY) {
+            edit(binding.addressInput)
+        } else if (result.resultCode == Activity.RESULT_OK) {
+            val scanned = result.data?.getStringExtra(ScannerActivity.EXTRA_CODE) ?: return@registerForActivityResult
+            binding.addressInput.setText(scanned)
+            val route = intent.getStringExtra(EXTRA_CELL).orEmpty()
+            if (route.split(" → ").none { it == scanned }) {
+                showError(getString(R.string.cell_unexpected_address, scanned, route))
+            }
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         ThemeSettings.applySaved(this)
         super.onCreate(savedInstanceState)
 
         binding = ActivityTaskBinding.inflate(layoutInflater)
         setContentView(binding.root)
-        window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
         ViewCompat.setOnApplyWindowInsetsListener(binding.root) { view, insets ->
             val bounds = insets.getInsets(
                 WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout() or
@@ -111,6 +137,10 @@ class TaskActivity : AppCompatActivity() {
         }
 
         taskId = intent.getLongExtra(EXTRA_ID, 0L)
+        if (taskServer != ServerConfig.baseUrl || !ServerConfig.isDemo && taskUid.isBlank()) {
+            closeStaleCard()
+            return
+        }
         planQty = intent.getIntExtra(EXTRA_QTY, 1).coerceAtLeast(1)
         taskType = intent.getStringExtra(EXTRA_TYPE).orEmpty()
         status = savedInstanceState?.getString(STATE_STATUS) ?: intent.getStringExtra(EXTRA_STATUS).orEmpty()
@@ -150,6 +180,10 @@ class TaskActivity : AppCompatActivity() {
             scanLauncher.launch(Intent(this, ScannerActivity::class.java))
         }
         binding.verifyCodeButton.setOnClickListener { verifyCode() }
+        binding.scanCell.setOnClickListener {
+            cellLauncher.launch(Intent(this, ScannerActivity::class.java).putExtra(ScannerActivity.EXTRA_CELL, true))
+        }
+        if (!isPick) binding.addressInput.setHint(R.string.cell_optional_address)
         binding.editAddress.setOnClickListener { edit(binding.addressInput) }
         binding.decreaseButton.setOnClickListener { changeQuantity(-1) }
         binding.increaseButton.setOnClickListener { changeQuantity(1) }
@@ -195,6 +229,43 @@ class TaskActivity : AppCompatActivity() {
                 }
             }
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (isFinishing) return
+        if (taskServer != ServerConfig.baseUrl) closeStaleCard() else renderOperator()
+    }
+
+    private fun closeStaleCard() {
+        Toast.makeText(this, R.string.task_stale, Toast.LENGTH_LONG).show()
+        finish()
+    }
+
+    private fun renderOperator() {
+        val employee = EmployeeAccount.active
+        binding.operatorText.isVisible = !closed && !ServerConfig.isDemo
+        binding.operatorText.text = when {
+            employee != null && employee.login.isBlank() -> getString(R.string.task_legacy_employee, employee.name)
+            employee != null -> getString(R.string.task_employee, employee.name, employee.login)
+            EmployeeAccount.expired -> getString(R.string.session_expired)
+            else -> getString(R.string.guest_status)
+        }
+    }
+
+    private fun chooseOperator() {
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.session_expired)
+            .setMessage(R.string.choose_operator)
+            .setPositiveButton(R.string.account_sign_in) { _, _ ->
+                startActivity(Intent(this, AccountActivity::class.java))
+            }
+            .setNegativeButton(R.string.continue_as_guest) { _, _ ->
+                EmployeeAccount.continueAsGuest()
+                clearError()
+                renderOperator()
+            }
+            .show()
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -249,10 +320,14 @@ class TaskActivity : AppCompatActivity() {
     }
 
     private fun verifyCode() {
+        if (taskServer != ServerConfig.baseUrl) return closeStaleCard()
         val code = currentCode
         if (code.isEmpty()) return
         runRequest {
-            val product = repository.scanProduct(taskId, code)
+            val product = repository.scanProduct(taskId, code, taskUid)
+            if (product.sku != binding.skuText.text.toString()) {
+                throw ApiException("wrong_product", "Сервер вернул другой товар. Обновите очередь")
+            }
             codeCheck.accept(code)
             clearError()
             binding.verifiedProduct.text =
@@ -267,13 +342,15 @@ class TaskActivity : AppCompatActivity() {
 
     private fun confirm() {
         if (!editable) return
+        if (taskServer != ServerConfig.baseUrl) return closeStaleCard()
+        if (EmployeeAccount.expired) return chooseOperator()
         val qty = binding.qtyInput.text?.toString()?.toIntOrNull()
         if (qty == null || qty !in 1..planQty) {
             showError(getString(R.string.task_qty_invalid, planQty))
             return
         }
         val code = currentCode.ifEmpty { null }
-        val address = if (isPick) binding.addressInput.text.toString().trim() else null
+        val address = binding.addressInput.text.toString().trim().ifEmpty { null }
         if (isPick && address.isNullOrEmpty()) {
             showError(getString(R.string.task_address_required))
             binding.addressInput.requestFocus()
@@ -299,7 +376,8 @@ class TaskActivity : AppCompatActivity() {
                 closed = true
                 val unit = intent.getStringExtra(EXTRA_UNIT).orEmpty()
                 val quantity = "${state.quantity} $unit".trim()
-                Toast.makeText(this, getString(R.string.task_completed_quantity, quantity), Toast.LENGTH_LONG).show()
+                val message = if (state.alreadyDone) R.string.task_already_completed else R.string.task_completed_quantity
+                Toast.makeText(this, getString(message, quantity), Toast.LENGTH_LONG).show()
                 setResult(Activity.RESULT_OK)
                 confirmation.acknowledge()
                 finish()
@@ -338,6 +416,11 @@ class TaskActivity : AppCompatActivity() {
 
     private fun handleError(error: ApiException) {
         when (error.code) {
+            "stale_task", "task_uid_required" -> return closeStaleCard()
+            "invalid_session", "login_required" -> {
+                renderOperator()
+                chooseOperator()
+            }
             "task_cancelled", "task_not_found" -> {
                 closed = true
                 status = if (error.code == "task_cancelled") "cancelled" else ""
@@ -354,6 +437,7 @@ class TaskActivity : AppCompatActivity() {
         val pending = state == ConfirmationState.Pending || state == ConfirmationState.Checking
         val code = currentCode
         val verified = codeCheck.verifiedCode == code
+        binding.operatorText.isVisible = !closed && !ServerConfig.isDemo
         binding.statusText.setText(if (pending) R.string.task_outcome_unknown else when (status) {
             "new" -> R.string.pick_status_new
             "done" -> R.string.pick_status_done
@@ -364,7 +448,9 @@ class TaskActivity : AppCompatActivity() {
         binding.statusText.setTextColor(getColor(if (done) R.color.ui_success else R.color.text_secondary))
         binding.statusText.setBackgroundResource(if (done) R.drawable.pick_verified_panel else R.drawable.ui_panel)
         val editableAddress = isPick && !closed
-        binding.addressInput.isVisible = editableAddress
+        binding.scanCell.isVisible = !closed
+        binding.scanCell.isEnabled = editable
+        binding.addressInput.isVisible = !closed
         binding.cellValue.isVisible = !editableAddress
         binding.addressLabel.labelFor = if (editableAddress) R.id.addressInput else R.id.cellValue
         binding.quantityStepper.isVisible = !closed
@@ -421,6 +507,8 @@ class TaskActivity : AppCompatActivity() {
         private const val STATE_STATUS = "status"
         private const val STATE_VERIFIED_CODE = "verified_code"
         private const val STATE_VERIFIED_PRODUCT = "verified_product"
+        private const val EXTRA_UID = "task_uid"
+        private const val EXTRA_SERVER = "task_server"
         private const val EXTRA_ID = "task_id"
         private const val EXTRA_TYPE = "task_type"
         private const val EXTRA_QTY = "task_qty"
@@ -440,6 +528,8 @@ class TaskActivity : AppCompatActivity() {
         internal fun intentFor(context: Context, task: WarehouseTask): Intent =
             Intent(context, TaskActivity::class.java)
                 .putExtra(EXTRA_ID, task.id)
+                .putExtra(EXTRA_UID, task.taskUid)
+                .putExtra(EXTRA_SERVER, ServerConfig.baseUrl)
                 .putExtra(EXTRA_TYPE, task.type.apiValue)
                 .putExtra(EXTRA_QTY, task.quantity)
                 .putExtra(EXTRA_PLANNED_QTY, task.plannedQty ?: 0)

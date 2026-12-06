@@ -14,6 +14,7 @@ import java.util.Locale
  */
 fun TaskDto.toDomain(): WarehouseTask = WarehouseTask(
     id = id,
+    taskUid = taskUid,
     number = id.toString(),
     cell = cellLabel(),
     type = TaskType.fromApi(type),

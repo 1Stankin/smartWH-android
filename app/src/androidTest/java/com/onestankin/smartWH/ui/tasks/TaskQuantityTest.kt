@@ -18,7 +18,7 @@ class TaskQuantityTest {
     fun reopenedCardDisplaysPartialQuantityAndPreservesLegacyMeaning() {
         launchWarehouseFromHome()
         val context = InstrumentationRegistry.getInstrumentation().targetContext
-        val completed = TaskDto(id = 7, type = "place", qty = 3, status = "done", unit = "упак.")
+        val completed = TaskDto(id = 7, taskUid = "1".repeat(32), type = "place", qty = 3, status = "done", unit = "упак.")
         val cases = listOf(
             completed.copy(plannedQty = 8, actualQty = 3) to "Выполнено 3 из 8 упак.",
             completed to "Выполнено 3 упак.",

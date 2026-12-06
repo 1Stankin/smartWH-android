@@ -19,7 +19,12 @@ import kotlinx.coroutines.launch
 
 sealed interface TasksUiState {
     data object Loading : TasksUiState
-    data class Success(val tasks: List<WarehouseTask>) : TasksUiState
+    data class Success(
+        val tasks: List<WarehouseTask>,
+        val nextBeforeId: Long? = null,
+        val resetToken: String = "",
+        val pageError: String? = null,
+    ) : TasksUiState
     data class Error(val message: String) : TasksUiState
 }
 
@@ -60,7 +65,14 @@ class TasksViewModel(
         return true
     }
 
-    fun refresh(clearPrevious: Boolean = false) {
+    fun refresh(clearPrevious: Boolean = false) = load(clearPrevious, null)
+
+    fun loadMore() {
+        val current = _uiState.value as? TasksUiState.Success ?: return
+        if (current.nextBeforeId != null && !_isRefreshing.value) load(false, current)
+    }
+
+    private fun load(clearPrevious: Boolean, previous: TasksUiState.Success?) {
         loadJob?.cancel()
         val generation = ++loadGeneration
         val requestedType = _type.value
@@ -77,16 +89,24 @@ class TasksViewModel(
             // его большой карточкой «Загрузка заданий». Загрузку показываем
             // только если показывать нечего (первый запуск, пустой список, ошибка).
             try {
-                val tasks = repositoryProvider().getTasks(requestedType)
+                val page = repositoryProvider().getPage(requestedType, previous?.nextBeforeId)
                 if (generation == loadGeneration) {
-                    _uiState.value = TasksUiState.Success(tasks)
+                    if (previous != null && previous.resetToken != page.resetToken) {
+                        // Курсор принадлежал другому складу. Загружаем первую страницу заново.
+                        refresh(clearPrevious = true)
+                    } else {
+                        _uiState.value = TasksUiState.Success(
+                            previous?.tasks.orEmpty() + page.tasks, page.nextBeforeId, page.resetToken
+                        )
+                    }
                 }
             } catch (exception: CancellationException) {
                 throw exception
             } catch (exception: Exception) {
                 if (generation == loadGeneration) {
                     Log.e(TAG, "Не удалось загрузить задания", exception)
-                    _uiState.value = TasksUiState.Error(exception.message.orEmpty())
+                    _uiState.value = previous?.copy(pageError = exception.message.orEmpty())
+                        ?: TasksUiState.Error(exception.message.orEmpty())
                 }
             } finally {
                 if (generation == loadGeneration) {

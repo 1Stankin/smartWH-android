@@ -22,7 +22,8 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class TaskConfirmationTest {
     private val id = 6L
-    private val completed = WarehouseTask(id, "6", "A-1-1", TaskType.PLACE, 3, 0, status = "Выполнено")
+    private val uid = "a".repeat(32)
+    private val completed = WarehouseTask(id, "6", "A-1-1", TaskType.PLACE, 3, 0, status = "Выполнено", taskUid = uid)
 
     @Test
     fun lostReplyAndRestartOnlyReadStatusUntilServerIsReachable() = runBlocking {
@@ -31,7 +32,7 @@ class TaskConfirmationTest {
         var savedPending = false
         var offline = true
         val repo = object : TaskRepository by DemoTaskRepository() {
-            override suspend fun confirmTask(id: Long, actualQty: Int, scannedCode: String?, scannedAddress: String?): ConfirmResponse {
+            override suspend fun confirmTask(id: Long, taskUid: String, actualQty: Int, scannedCode: String?, scannedAddress: String?): ConfirmResponse {
                 sends++
                 throw ApiException("network_error", "Обрыв ответа", outcomeUnknown = true)
             }
@@ -42,13 +43,13 @@ class TaskConfirmationTest {
                 return completed
             }
         }
-        val first = TaskConfirmationViewModel(id, repo, false) { savedPending = it }
+        val first = TaskConfirmationViewModel(id, uid, repo, false) { savedPending = it }
         withContext(Dispatchers.Main) { first.submit(3, null, null) }
         withTimeout(3_000) { first.result.first { it == ConfirmationState.Pending } }
         assertTrue(savedPending)
 
         offline = false
-        val restored = TaskConfirmationViewModel(id, repo, savedPending) { savedPending = it }
+        val restored = TaskConfirmationViewModel(id, uid, repo, savedPending) { savedPending = it }
         withContext(Dispatchers.Main) {
             restored.submit(3, null, null)
             restored.checkStatus()
@@ -67,14 +68,14 @@ class TaskConfirmationTest {
         val response = CompletableDeferred<ConfirmResponse>()
         var sends = 0
         val repo = object : TaskRepository by DemoTaskRepository() {
-            override suspend fun confirmTask(id: Long, actualQty: Int, scannedCode: String?, scannedAddress: String?): ConfirmResponse {
+            override suspend fun confirmTask(id: Long, taskUid: String, actualQty: Int, scannedCode: String?, scannedAddress: String?): ConfirmResponse {
                 sends++
                 return response.await()
             }
 
             override suspend fun getTask(id: Long) = completed
         }
-        val model = TaskConfirmationViewModel(id, repo, false) {}
+        val model = TaskConfirmationViewModel(id, uid, repo, false) {}
         withContext(Dispatchers.Main) {
             model.submit(8, null, null)
             model.submit(8, null, null)
@@ -82,9 +83,20 @@ class TaskConfirmationTest {
             assertEquals(ConfirmationState.Sending, model.result.value)
         }
         response.complete(ConfirmResponse(code = "already_done"))
-        assertEquals(ConfirmationState.Completed(3), withTimeout(3_000) {
+        assertEquals(ConfirmationState.Completed(3, alreadyDone = true), withTimeout(3_000) {
             model.result.first { it is ConfirmationState.Completed }
         })
         assertEquals(1, sends)
+    }
+
+    @Test
+    fun reusedNumberAfterRestartIsRejectedEvenIfTheNewTaskIsDone() = runBlocking {
+        val repo = object : TaskRepository by DemoTaskRepository() {
+            override suspend fun getTask(id: Long) = completed.copy(taskUid = "b".repeat(32))
+        }
+        val model = TaskConfirmationViewModel(id, uid, repo, true) {}
+        withContext(Dispatchers.Main) { model.checkStatus() }
+        val result = withTimeout(3000) { model.result.first { it is ConfirmationState.Rejected } }
+        assertEquals("stale_task", (result as ConfirmationState.Rejected).error.code)
     }
 }

@@ -226,6 +226,15 @@
             </ScrollView>
         </FrameLayout>
 
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/moreTasks"
+            style="@style/PickTextAction"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="48dp"
+            android:text="@string/queue_load_more"
+            android:visibility="gone" />
+
         <FrameLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

@@ -15,16 +15,18 @@ internal sealed interface ConfirmationState {
     data object Checking : ConfirmationState
     data object Pending : ConfirmationState
     data object StillOpen : ConfirmationState
-    data class Completed(val quantity: Int) : ConfirmationState
+    data class Completed(val quantity: Int, val alreadyDone: Boolean = false) : ConfirmationState
     data class Rejected(val error: ApiException) : ConfirmationState
 }
 
 internal class TaskConfirmationViewModel(
     private val id: Long,
+    private val taskUid: String,
     private val repository: TaskRepository,
     pending: Boolean,
     private val rememberPending: (Boolean) -> Unit,
 ) : ViewModel() {
+    private var alreadyDone = false
     private val state = MutableStateFlow<ConfirmationState>(
         if (pending) ConfirmationState.Pending else ConfirmationState.Idle
     )
@@ -32,12 +34,13 @@ internal class TaskConfirmationViewModel(
 
     fun submit(quantity: Int, code: String?, address: String?) {
         if (state.value != ConfirmationState.Idle) return
+        alreadyDone = false
         state.value = ConfirmationState.Sending
         rememberPending(true)
         viewModelScope.launch {
             try {
-                val response = repository.confirmTask(id, quantity, code, address)
-                if (response.ok) {
+                val response = repository.confirmTask(id, taskUid, quantity, code, address)
+                if (response.ok && response.task == id && response.moved == quantity) {
                     state.value = ConfirmationState.Completed(response.moved)
                 } else if (response.code.isNotBlank()) {
                     handleFailure(ApiException(response.code, response.message))
@@ -63,6 +66,7 @@ internal class TaskConfirmationViewModel(
 
     fun checkAlreadyDone() {
         if (state.value != ConfirmationState.Idle) return
+        alreadyDone = true
         rememberPending(true)
         state.value = ConfirmationState.Pending
         checkStatus()
@@ -80,6 +84,7 @@ internal class TaskConfirmationViewModel(
 
     private suspend fun handleFailure(error: ApiException) {
         if (error.outcomeUnknown || error.code == "already_done") {
+            alreadyDone = error.code == "already_done"
             readStatus()
         } else {
             state.value = ConfirmationState.Rejected(error)
@@ -90,8 +95,11 @@ internal class TaskConfirmationViewModel(
         state.value = ConfirmationState.Checking
         state.value = try {
             val task = repository.getTask(id)
-            when (task.statusKey().takeIf { task.id == id }) {
-                "done" -> ConfirmationState.Completed(task.actualQty ?: task.quantity)
+            if (task.id != id || task.taskUid != taskUid) {
+                throw ApiException("stale_task", "Задание заменено. Обновите очередь")
+            }
+            when (task.statusKey()) {
+                "done" -> ConfirmationState.Completed(task.actualQty ?: task.quantity, alreadyDone)
                 "new" -> ConfirmationState.StillOpen
                 "cancelled" -> ConfirmationState.Rejected(ApiException("task_cancelled", "Задание отменено"))
                 else -> ConfirmationState.Pending
@@ -99,7 +107,7 @@ internal class TaskConfirmationViewModel(
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (error: ApiException) {
-            if (error.code == "task_not_found") ConfirmationState.Rejected(error) else ConfirmationState.Pending
+            if (error.code in setOf("task_not_found", "stale_task")) ConfirmationState.Rejected(error) else ConfirmationState.Pending
         } catch (_: Exception) {
             ConfirmationState.Pending
         }

@@ -60,7 +60,7 @@ class TaskAdapter(
     private companion object {
         val DiffCallback = object : DiffUtil.ItemCallback<WarehouseTask>() {
             override fun areItemsTheSame(oldItem: WarehouseTask, newItem: WarehouseTask): Boolean =
-                oldItem.id == newItem.id
+                oldItem.id == newItem.id && oldItem.taskUid == newItem.taskUid
 
             override fun areContentsTheSame(oldItem: WarehouseTask, newItem: WarehouseTask): Boolean =
                 oldItem == newItem

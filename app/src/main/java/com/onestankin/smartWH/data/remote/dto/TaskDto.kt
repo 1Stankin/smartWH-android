@@ -10,6 +10,7 @@ import com.google.gson.annotations.SerializedName
  */
 data class TaskDto(
     @SerializedName("id") val id: Long = 0,
+    @SerializedName("task_uid") val taskUid: String = "",
     @SerializedName("type") val type: String = "",
     @SerializedName("type_label") val typeLabel: String = "",
     @SerializedName("from_address") val fromAddress: String? = null,

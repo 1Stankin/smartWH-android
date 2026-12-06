@@ -5,6 +5,7 @@ import com.onestankin.smartWH.data.model.TaskType
 import com.onestankin.smartWH.data.model.WarehouseTask
 import com.onestankin.smartWH.data.repository.DemoTaskRepository
 import com.onestankin.smartWH.data.repository.TaskRepository
+import com.onestankin.smartWH.data.repository.TaskPage
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.filterIsInstance
@@ -19,6 +20,40 @@ import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class TasksRefreshTest {
+    @Test
+    fun pageRetryKeepsLoadedRowsAndResetReloadsFromTheBeginning() = runBlocking {
+        val original = WarehouseTask(42, "42", "A-1-1", TaskType.PLACE, 10, 0, status = "Новое")
+        val replacement = original.copy(taskUid = "b".repeat(32), quantity = 1)
+        val calls = mutableListOf<Long?>()
+        val source = object : TaskRepository by DemoTaskRepository() {
+            override suspend fun getPage(type: TaskType, beforeId: Long?): TaskPage {
+                calls.add(beforeId)
+                return when (calls.size) {
+                    1 -> TaskPage(listOf(original), 42, "old")
+                    2 -> throw java.io.IOException("offline")
+                    3 -> TaskPage(listOf(original.copy(id = 41)), 41, "old")
+                    4 -> TaskPage(listOf(original.copy(id = 40)), null, "new")
+                    else -> TaskPage(listOf(replacement), null, "new")
+                }
+            }
+        }
+        val model = TasksViewModel { source }
+        val pages = model.uiState.filterIsInstance<TasksUiState.Success>()
+        withTimeout(5_000) {
+            withContext(Dispatchers.Main) { model.refresh() }
+            pages.first()
+            withContext(Dispatchers.Main) { model.loadMore() }
+            val failure = pages.first { it.pageError != null }
+            assertEquals(listOf(original), failure.tasks)
+            assertEquals("offline", failure.pageError)
+            withContext(Dispatchers.Main) { model.loadMore() }
+            assertEquals(listOf(42L, 41L), pages.first { it.tasks.size == 2 }.tasks.map { it.id })
+            withContext(Dispatchers.Main) { model.loadMore() }
+            assertEquals(listOf(replacement), pages.first { it.resetToken == "new" }.tasks)
+            assertEquals(listOf(null, 42L, 42L, 41L, null), calls)
+        }
+    }
+
     @Test
     fun returningFromSettingsSwitchesSourceAndRefreshShowsOperatorChanges() = runBlocking {
         val demo = DemoTaskRepository()
@@ -35,9 +70,9 @@ class TasksRefreshTest {
         var serverTasks = listOf(task)
         withContext(Dispatchers.Main) {
             source = object : TaskRepository by demo {
-                override suspend fun getTasks(type: TaskType): List<WarehouseTask> {
+                override suspend fun getPage(type: TaskType, beforeId: Long?): TaskPage {
                     serverReady.await()
-                    return serverTasks.filter { it.type == type }
+                    return TaskPage(serverTasks.filter { it.type == type })
                 }
             }
             model.refresh(clearPrevious = true)

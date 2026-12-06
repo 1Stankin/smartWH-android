@@ -7,5 +7,8 @@ import com.google.gson.annotations.SerializedName
  * а не отдаёт голый массив.
  */
 data class TasksResponse(
-    @SerializedName("tasks") val tasks: List<TaskDto> = emptyList(),
+    @SerializedName("reset_token") val resetToken: String? = null,
+    @SerializedName("tasks") val tasks: List<TaskDto>? = null,
+    @SerializedName("has_more") val hasMore: Boolean? = null,
+    @SerializedName("next_before_id") val nextBeforeId: Long? = null,
 )

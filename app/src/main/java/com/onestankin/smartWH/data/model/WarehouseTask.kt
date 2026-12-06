@@ -25,4 +25,5 @@ data class WarehouseTask(
     val sku: String = "",
     val plannedQty: Int? = null,
     val actualQty: Int? = null,
+    val taskUid: String = "",
 )

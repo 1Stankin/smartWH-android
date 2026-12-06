@@ -9,6 +9,7 @@ import com.onestankin.smartWH.data.remote.dto.TaskDto
 import com.onestankin.smartWH.data.remote.dto.TasksResponse
 import retrofit2.http.Body
 import retrofit2.http.GET
+import retrofit2.http.Header
 import retrofit2.http.POST
 import retrofit2.http.Path
 import retrofit2.http.Query
@@ -25,18 +26,25 @@ interface WarehouseApi {
     suspend fun getTasks(
         @Query("type") type: String,
         @Query("status") status: String? = null,
+        @Query("limit") limit: Int = 50,
+        @Query("before_id") beforeId: Long? = null,
     ): TasksResponse
 
     @GET("tasks/{id}")
     suspend fun getTask(@Path("id") id: Long): TaskDto
 
     @POST("tasks/{id}/scan")
-    suspend fun scanTask(@Path("id") id: Long, @Body body: ScanRequest): ScanResponse
+    suspend fun scanTask(
+        @Path("id") id: Long,
+        @Header("X-Task-Uid") taskUid: String,
+        @Body body: ScanRequest,
+    ): ScanResponse
 
     /** `POST /tasks/{id}/confirm` — выполнить задание. */
     @POST("tasks/{id}/confirm")
     suspend fun confirmTask(
         @Path("id") id: Long,
+        @Header("X-Task-Uid") taskUid: String,
         @Body body: ConfirmRequest,
     ): ConfirmResponse
 
