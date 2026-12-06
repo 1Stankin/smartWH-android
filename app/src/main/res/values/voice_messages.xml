@@ -1,5 +1,17 @@
 <resources>
+    <string name="voice_connecting">Подключаю микрофон…</string>
+    <string name="voice_connect_timeout">Сервис распознавания не ответил. Повторите попытку или введите адрес вручную.</string>
+    <string name="voice_app_mic_permission">Разрешите SmartWH доступ к микрофону в настройках приложения.</string>
+    <string name="voice_provider_mic_permission">Сервису «%1$s» нужен доступ к микрофону. В его настройках откройте «Разрешения» → «Микрофон».</string>
+    <string name="voice_service_permission_error">Сервис распознавания отклонил доступ к микрофону. Проверьте доступ к микрофону в настройках Android.</string>
+    <string name="voice_open_settings">Открыть настройки приложения</string>
+    <string name="voice_settings_unavailable">Откройте настройки приложения в разделе «Приложения» Android.</string>
+    <string name="voice_language_missing">Русская модель недоступна. Проверьте языки в настройках сервиса распознавания.</string>
+    <string name="voice_language_unsupported">Выбранный сервис не поддерживает распознавание русской речи.</string>
+    <string name="voice_service_error">Сервис распознавания не обработал запрос. Повторите попытку или введите адрес вручную.</string>
     <string name="voice_tts_unavailable">Озвучивание недоступно. Проверьте русский голос в настройках синтеза речи Android.</string>
+    <string name="stock_no_russian_voice">Не найден установленный русский голос для озвучивания без интернета. Остатки доступны на экране.</string>
+    <string name="stock_synthesis_failed">Русскому голосу не удалось озвучить ответ. Остатки доступны на экране.</string>
     <string name="stock_section">Остатки</string>
     <string name="stock_title">Остатки по ячейке</string>
     <string name="stock_say">Назвать адрес</string>

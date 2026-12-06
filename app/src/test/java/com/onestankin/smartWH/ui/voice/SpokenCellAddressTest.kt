@@ -22,10 +22,24 @@ class SpokenCellAddressTest {
     }
 
     @Test
+    fun aPrepositionCannotSupplyTheMissingZone() {
+        assertNull(parseSpokenCellAddress("Что в 1-1?"))
+        assertNull(parseSpokenCellAddress("Остатки в один один"))
+        assertEquals("B-1-1", parseSpokenCellAddress("Остатки в ячейке В один один"))
+        assertEquals("B-1-1", parseSpokenCellAddress("В-1-1"))
+    }
+
+    @Test
     fun rejectsMissingZonesAndTruncatedAddresses() {
         assertNull(parseSpokenCellAddress("Остатки в ячейке 1 1"))
         assertNull(parseSpokenCellAddress("Остатки в ячейке А один"))
         assertNull(parseSpokenCellAddress("А-1-123"))
         assertNull(parseSpokenCellAddress("А-1-2-3"))
+    }
+
+    @Test
+    fun longAddressesAndLeadingZerosInManualInputArePreserved() {
+        assertEquals("A-001-120", parseManualCellAddress("А-001-120"))
+        assertEquals("B-2-0007", parseManualCellAddress("б - 2 - 0007"))
     }
 }

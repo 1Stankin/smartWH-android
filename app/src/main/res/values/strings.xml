@@ -52,7 +52,6 @@
     <string name="voice_not_recognized">Не удалось распознать адрес. Скажите: «Остатки в ячейке А-1-1».</string>
     <string name="voice_address_not_found">Ячейка %1$s не найдена</string>
     <string name="voice_empty_cell">Ячейка %1$s пуста</string>
-    <string name="voice_permission">Нужен доступ к микрофону</string>
     <string name="voice_speak_empty">В ячейке %1$s нет товаров</string>
     <string name="voice_error">Ошибка: %1$s</string>
     <string name="voice_open">Остатки голосом</string>

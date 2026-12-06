@@ -1,15 +1,16 @@
 package com.onestankin.smartWH.ui.voice
 
 import android.Manifest
+import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Bundle
+import android.provider.Settings
 import android.speech.RecognitionListener
+import android.speech.RecognitionService
 import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
-import android.speech.tts.TextToSpeech
-import android.speech.tts.UtteranceProgressListener
-import android.view.View
 import android.view.inputmethod.EditorInfo
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
@@ -30,8 +31,6 @@ import com.onestankin.smartWH.ui.settings.ThemeSettings
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
-import java.util.Locale
-import java.util.UUID
 
 /**
  * Голосовой запрос остатков: распознаёт адрес ячейки, показывает товары
@@ -45,14 +44,16 @@ class VoiceQueryActivity : AppCompatActivity() {
         (application as SmartWarehouseApplication).container.taskRepository
     }
 
-    private var speechRecognizer: SpeechRecognizer? = null
-    private var textToSpeech: TextToSpeech? = null
-    private var ttsReady = false
-    private var ttsUnavailable = false
-    private var pendingSpeech: String? = null
+    private val speech = SpeechAttempt<SpeechRecognizer>()
+    private var settingsPackage: String? = null
+    private lateinit var output: RussianSpeechOutput
     private var stockQuery: Job? = null
 
-    private var listening = false
+    private val responseTimeout = Runnable {
+        val recognizer = speech.recognizer ?: return@Runnable
+        releaseSpeech(recognizer, cancel = true)
+        binding.statusText.setText(R.string.voice_connect_timeout)
+    }
 
     private val permissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
@@ -60,7 +61,7 @@ class VoiceQueryActivity : AppCompatActivity() {
         if (granted) {
             startListening()
         } else {
-            binding.statusText.setText(R.string.voice_permission)
+            showMicrophonePermissionError()
         }
     }
 
@@ -77,14 +78,22 @@ class VoiceQueryActivity : AppCompatActivity() {
         binding.backButton.setOnClickListener { finish() }
         binding.statusText.doAfterTextChanged { binding.statusText.isVisible = !it.isNullOrEmpty() }
 
-        binding.micButton.setOnClickListener {
-            if (listening) {
-                stopListening()
-                return@setOnClickListener
+        binding.micSettingsButton.setOnClickListener {
+            val target = settingsPackage ?: return@setOnClickListener
+            try {
+                startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", target, null)))
+            } catch (_: ActivityNotFoundException) {
+                binding.statusText.setText(R.string.voice_settings_unavailable)
             }
-            if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO)
-                == PackageManager.PERMISSION_GRANTED
-            ) {
+        }
+        binding.micButton.setOnClickListener {
+            val recognizer = speech.recognizer
+            if (recognizer != null) {
+                if (speech.phase == SpeechPhase.LISTENING) {
+                    processing(recognizer)
+                    recognizer.stopListening()
+                }
+            } else if (hasMicrophonePermission()) {
                 startListening()
             } else {
                 permissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
@@ -92,7 +101,8 @@ class VoiceQueryActivity : AppCompatActivity() {
         }
 
         binding.manualButton.setOnClickListener {
-            val address = parseSpokenCellAddress(binding.manualAddressInput.text?.toString().orEmpty())
+            speech.recognizer?.let { releaseSpeech(it, cancel = true) }
+            val address = parseManualCellAddress(binding.manualAddressInput.text?.toString().orEmpty())
             resetQuery()
             if (address == null) {
                 binding.manualAddressInput.error =
@@ -108,115 +118,60 @@ class VoiceQueryActivity : AppCompatActivity() {
                 binding.manualButton.performClick()
         }
 
-        initTextToSpeech()
-        initSpeechRecognizer()
-    }
-
-    private fun initTextToSpeech() {
-        textToSpeech = TextToSpeech(this) { status ->
-            // Колбэк движка может прийти до возврата из конструктора.
-            binding.root.post {
-                if (isDestroyed) return@post
-                val engine = textToSpeech ?: return@post
-                if (status != TextToSpeech.SUCCESS ||
-                    engine.setLanguage(Locale.forLanguageTag("ru-RU")) < TextToSpeech.LANG_AVAILABLE
-                ) {
-                    ttsUnavailable = true
-                    pendingSpeech = null
-                    showSpeechUnavailable()
-                    return@post
-                }
-                ttsReady = true
-                engine.setOnUtteranceProgressListener(utteranceListener)
-                pendingSpeech?.let(::speak)
-                pendingSpeech = null
+        output = RussianSpeechOutput(this) { status ->
+            binding.ttsStatusText.isVisible = status != SpeechOutputStatus.READY
+            if (status != SpeechOutputStatus.READY) {
+                binding.ttsStatusText.setText(if (status == SpeechOutputStatus.NO_VOICE) R.string.stock_no_russian_voice else R.string.stock_synthesis_failed)
             }
         }
-    }
-
-    private fun showSpeechUnavailable() {
-        binding.ttsStatusText.visibility = View.VISIBLE
-    }
-
-    private val utteranceListener = object : UtteranceProgressListener() {
-        override fun onStart(utteranceId: String?) {
-            runOnUiThread { if (!isDestroyed) binding.ttsStatusText.visibility = View.GONE }
-        }
-        override fun onDone(utteranceId: String?) = Unit
-
-        @Deprecated("Deprecated in Java")
-        override fun onError(utteranceId: String?) {
-            runOnUiThread { if (!isDestroyed) showSpeechUnavailable() }
-        }
-    }
-
-    private fun initSpeechRecognizer() {
-        if (!SpeechRecognizer.isRecognitionAvailable(this)) {
-            binding.statusText.text = getString(R.string.voice_no_recognizer)
-            return
-        }
-
-        speechRecognizer = SpeechRecognizer.createSpeechRecognizer(this).apply {
-            setRecognitionListener(object : RecognitionListener {
-                override fun onReadyForSpeech(params: Bundle?) {
-                    binding.statusText.setText(R.string.voice_listening)
-                }
-
-                override fun onBeginningOfSpeech() {
-                    binding.statusText.setText(R.string.voice_hearing)
-                }
-
-                override fun onRmsChanged(rmsdB: Float) = Unit
-                override fun onBufferReceived(buffer: ByteArray?) = Unit
-
-                override fun onEndOfSpeech() {
-                    binding.statusText.setText(R.string.voice_processing)
-                }
-
-                override fun onError(error: Int) {
-                    if (!listening) return
-                    setListening(false)
-                    binding.statusText.text = recognitionErrorMessage(error)
-                }
-
-                override fun onResults(results: Bundle?) {
-                    if (!listening) return
-                    setListening(false)
-
-                    val phrases = results
-                        ?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
-                        .orEmpty()
-
-                    val parsed = phrases.firstNotNullOfOrNull { phrase ->
-                        parseSpokenCellAddress(phrase)?.let { address -> address to phrase }
-                    }
-
-                    if (parsed == null) {
-                        binding.statusText.setText(R.string.voice_not_recognized)
-                        return
-                    }
-
-                    // Сохраняем исходную фразу рядом с адресом: видно,
-                    // что именно услышал распознаватель.
-                    binding.manualAddressInput.setText(parsed.second)
-                    showStock(parsed.first)
-                }
-
-                override fun onPartialResults(partialResults: Bundle?) = Unit
-                override fun onEvent(eventType: Int, params: Bundle?) = Unit
-            })
-        }
+        output.start()
+        if (!SpeechRecognizer.isRecognitionAvailable(this)) binding.statusText.setText(R.string.voice_no_recognizer)
     }
 
     private fun startListening() {
-        val recognizer = speechRecognizer ?: run {
+        if (speech.recognizer != null) return
+        resetQuery()
+        if (!SpeechRecognizer.isRecognitionAvailable(this)) {
             binding.statusText.setText(R.string.voice_no_recognizer)
             return
         }
+        val recognizer = SpeechRecognizer.createSpeechRecognizer(this)
+        speech.start(recognizer)
+        renderMic()
+        binding.statusText.setText(R.string.voice_connecting)
+        armTimeout()
+        recognizer.setRecognitionListener(object : RecognitionListener {
+            override fun onReadyForSpeech(params: Bundle?) = listening(recognizer, R.string.voice_listening)
+            override fun onBeginningOfSpeech() = listening(recognizer, R.string.voice_hearing)
+            override fun onEndOfSpeech() = processing(recognizer)
+            override fun onRmsChanged(rmsdB: Float) = Unit
+            override fun onBufferReceived(buffer: ByteArray?) = Unit
+            override fun onPartialResults(partialResults: Bundle?) = Unit
+            override fun onEvent(eventType: Int, params: Bundle?) = Unit
 
-        resetQuery()
-        binding.statusText.setText(R.string.voice_listening)
+            override fun onError(error: Int) {
+                if (!releaseSpeech(recognizer)) return
+                if (error == SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS) {
+                    showMicrophonePermissionError()
+                } else {
+                    binding.statusText.text = recognitionErrorMessage(error)
+                }
+            }
 
+            override fun onResults(results: Bundle?) {
+                if (!releaseSpeech(recognizer)) return
+                val phrases = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION).orEmpty()
+                val parsed = phrases.firstNotNullOfOrNull { phrase ->
+                    parseSpokenCellAddress(phrase)?.let { address -> address to phrase }
+                }
+                if (parsed == null) {
+                    binding.statusText.setText(R.string.voice_not_recognized)
+                    return
+                }
+                binding.manualAddressInput.setText(parsed.second)
+                showStock(parsed.first)
+            }
+        })
         val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
             putExtra(
                 RecognizerIntent.EXTRA_LANGUAGE_MODEL,
@@ -233,25 +188,90 @@ class VoiceQueryActivity : AppCompatActivity() {
             putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_MINIMUM_LENGTH_MILLIS, 1200L)
         }
 
-        setListening(true)
-        recognizer.startListening(intent)
+        try {
+            recognizer.startListening(intent)
+        } catch (_: SecurityException) {
+            releaseSpeech(recognizer)
+            showMicrophonePermissionError()
+        }
     }
 
-    private fun stopListening() {
-        speechRecognizer?.stopListening()
-        // Следующий запрос можно начать после окончательного результата распознавания.
-        binding.micButton.isEnabled = false
+    private fun listening(recognizer: SpeechRecognizer, message: Int) {
+        if (!speech.heard(recognizer)) return
+        binding.root.removeCallbacks(responseTimeout)
+        renderMic()
+        binding.statusText.setText(message)
+    }
+
+    private fun processing(recognizer: SpeechRecognizer) {
+        if (!speech.endOfSpeech(recognizer)) return
+        renderMic()
         binding.statusText.setText(R.string.voice_processing)
+        armTimeout()
     }
 
-    private fun setListening(value: Boolean) {
-        listening = value
-        binding.micButton.isEnabled = true
-        binding.manualButton.isEnabled = !value
-        val label = getString(if (value) R.string.voice_stop else R.string.stock_say)
-        binding.micLabel.text = label
-        binding.micButton.contentDescription = label
-        binding.micIcon.setImageResource(if (value) R.drawable.stock_stop else R.drawable.ui_mic)
+    private fun releaseSpeech(recognizer: SpeechRecognizer, cancel: Boolean = false): Boolean {
+        if (!speech.finish(recognizer)) return false
+        binding.root.removeCallbacks(responseTimeout)
+        if (cancel) recognizer.cancel()
+        recognizer.destroy()
+        renderMic()
+        return true
+    }
+
+    private fun armTimeout() {
+        binding.root.removeCallbacks(responseTimeout)
+        binding.root.postDelayed(responseTimeout, 15_000L)
+    }
+
+    private fun renderMic() {
+        val label = when (speech.phase) {
+            SpeechPhase.IDLE -> R.string.stock_say
+            SpeechPhase.CONNECTING -> R.string.voice_connecting
+            SpeechPhase.LISTENING -> R.string.voice_stop
+            SpeechPhase.PROCESSING -> R.string.voice_processing
+        }
+        val recording = speech.phase == SpeechPhase.LISTENING
+        binding.micButton.isEnabled = recording || speech.phase == SpeechPhase.IDLE
+        binding.micLabel.setText(label)
+        binding.micButton.contentDescription = getString(label)
+        binding.micIcon.setImageResource(if (recording) R.drawable.stock_stop else R.drawable.ui_mic)
+    }
+
+    private fun hasMicrophonePermission(): Boolean =
+        ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
+
+    private fun showMicrophonePermissionError() {
+        if (!hasMicrophonePermission()) {
+            showSettingsAction(packageName, getString(R.string.voice_app_mic_permission))
+            return
+        }
+        val apps = packageManager.queryIntentServices(Intent(RecognitionService.SERVICE_INTERFACE), 0)
+            .map { it.serviceInfo.applicationInfo }
+            .distinctBy { it.packageName }
+        val provider = apps.singleOrNull()
+        if (provider != null &&
+            packageManager.checkPermission(Manifest.permission.RECORD_AUDIO, provider.packageName) != PackageManager.PERMISSION_GRANTED
+        ) {
+            val requestsMic = try {
+                packageManager.getPackageInfo(provider.packageName, PackageManager.GET_PERMISSIONS)
+                    .requestedPermissions?.contains(Manifest.permission.RECORD_AUDIO) == true
+            } catch (_: PackageManager.NameNotFoundException) {
+                false
+            }
+            if (requestsMic) {
+                val label = packageManager.getApplicationLabel(provider)
+                showSettingsAction(provider.packageName, getString(R.string.voice_provider_mic_permission, label))
+                return
+            }
+        }
+        showSettingsAction(null, getString(R.string.voice_service_permission_error))
+    }
+
+    private fun showSettingsAction(target: String?, message: String) {
+        settingsPackage = target
+        binding.micSettingsButton.isVisible = target != null
+        binding.statusText.text = message
     }
 
     private fun recognitionErrorMessage(error: Int): String = when (error) {
@@ -264,8 +284,8 @@ class VoiceQueryActivity : AppCompatActivity() {
         SpeechRecognizer.ERROR_SERVER ->
             getString(R.string.voice_error_network)
 
-        SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS ->
-            getString(R.string.voice_permission)
+        SpeechRecognizer.ERROR_LANGUAGE_NOT_SUPPORTED -> getString(R.string.voice_language_unsupported)
+        SpeechRecognizer.ERROR_LANGUAGE_UNAVAILABLE -> getString(R.string.voice_language_missing)
 
         SpeechRecognizer.ERROR_RECOGNIZER_BUSY ->
             getString(R.string.voice_error_busy)
@@ -273,17 +293,16 @@ class VoiceQueryActivity : AppCompatActivity() {
         SpeechRecognizer.ERROR_AUDIO ->
             getString(R.string.voice_error_audio)
 
-        else -> getString(R.string.voice_not_recognized)
+        else -> getString(R.string.voice_service_error)
     }
 
     private fun resetQuery() {
         stockQuery?.cancel()
-        pendingSpeech = null
-        textToSpeech?.stop()
+        output.stop()
         binding.manualAddressInput.error = null
         binding.resultCard.isVisible = false
         binding.resultRows.removeAllViews()
-        binding.statusText.text = ""
+        showSettingsAction(null, "")
     }
 
     private fun showStock(address: String) {
@@ -302,7 +321,7 @@ class VoiceQueryActivity : AppCompatActivity() {
                     getString(R.string.voice_error, exception.message)
                 }
                 binding.statusText.text = message
-                speak(message)
+                speak(if (exception.code == "cell_not_found") getString(R.string.voice_address_not_found, spokenAddress(address)) else message)
             } catch (exception: Exception) {
                 val message = getString(R.string.voice_error, exception.message.orEmpty())
                 binding.statusText.text = message
@@ -318,7 +337,7 @@ class VoiceQueryActivity : AppCompatActivity() {
         binding.resultText.isVisible = stock.rows.size != 1
         if (stock.rows.isEmpty()) {
             binding.resultText.text = getString(R.string.voice_empty_cell, stock.address)
-            speak(getString(R.string.voice_speak_empty, stock.address))
+            speak(getString(R.string.voice_speak_empty, spokenAddress(stock.address)))
             return
         }
 
@@ -331,41 +350,39 @@ class VoiceQueryActivity : AppCompatActivity() {
             item.sku.isVisible = row.sku.isNotBlank()
             item.quantity.text = quantity
             binding.resultRows.addView(item.root)
-            "${row.name} $quantity"
+            "${row.name}, ${spokenStockQuantity(row.qty, unit)}"
         }
         binding.resultText.text = getString(R.string.stock_total, stock.total)
-        speak("В ячейке ${stock.address}: ${spokenRows.joinToString(", ")}")
+        speak("В ячейке ${spokenAddress(stock.address)}. ${spokenRows.joinToString(". ")}.")
     }
 
     private fun speak(text: String) {
-        if (ttsUnavailable || !lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) return
-        if (!ttsReady) {
-            pendingSpeech = text
-            return
-        }
-        if (textToSpeech?.speak(text, TextToSpeech.QUEUE_FLUSH, null, UUID.randomUUID().toString()) ==
-            TextToSpeech.ERROR
-        ) {
-            showSpeechUnavailable()
-        }
+        if (lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) output.speak(text)
     }
 
     override fun onPause() {
-        if (listening) {
-            setListening(false)
-            speechRecognizer?.cancel()
-        }
-        pendingSpeech = null
-        textToSpeech?.stop()
+        output.stop()
         super.onPause()
     }
 
+    override fun onResume() {
+        super.onResume()
+        val target = settingsPackage ?: return
+        if (packageManager.checkPermission(Manifest.permission.RECORD_AUDIO, target) == PackageManager.PERMISSION_GRANTED) {
+            showSettingsAction(null, "")
+        }
+    }
+
+    override fun onStop() {
+        speech.recognizer?.let {
+            releaseSpeech(it, cancel = true)
+            binding.statusText.setText(R.string.voice_stopped)
+        }
+        super.onStop()
+    }
+
     override fun onDestroy() {
-        speechRecognizer?.destroy()
-        speechRecognizer = null
-        textToSpeech?.stop()
-        textToSpeech?.shutdown()
-        textToSpeech = null
+        output.close()
         super.onDestroy()
     }
 }
