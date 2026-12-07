@@ -9,6 +9,7 @@
     <string name="account_server">Сервер склада · %1$s</string>
     <string name="account_server_demo">Демонстрационный режим</string>
     <string name="account_configure">Настроить сервер</string>
+    <string name="account_lan_warning">HTTP не шифрует пароль и токен сеанса. Входите только в доверенной сети с тестовой учётной записью.</string>
     <string name="account_setup_hint">Очередь доступна гостю. Для передачи пароля и сеанса нужен HTTPS. По USB с adb reverse используйте http://127.0.0.1:8000/.</string>
     <string name="account_scan_heading">QR регистрации</string>
     <string name="account_scan_hint">Наведите камеру на QR-код в разделе «Сотрудники» на мониторе</string>

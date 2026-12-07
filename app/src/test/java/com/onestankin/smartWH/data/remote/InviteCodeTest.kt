@@ -30,7 +30,24 @@ class InviteCodeTest {
         assertTrue(EmployeeAccount.credentialTransport("http://127.0.0.1:8000/", false))
         assertTrue(EmployeeAccount.credentialTransport("http://10.0.2.2:8000/", true))
         assertFalse(EmployeeAccount.credentialTransport("http://10.0.2.2:8000/", false))
-        assertFalse(EmployeeAccount.credentialTransport("http://192.168.1.10:8000/", true))
         assertFalse(EmployeeAccount.credentialTransport("https://user@warehouse.example/", false))
+    }
+
+    @Test
+    fun privateNetworkLoginIsAvailableOnlyInDebugBuilds() {
+        for (host in listOf("192.168.31.77", "10.1.2.3", "172.16.0.1", "172.31.255.254")) {
+            val url = "http://$host:8000/"
+            assertTrue(host, EmployeeAccount.credentialTransport(url, debug = true))
+            assertFalse(host, EmployeeAccount.credentialTransport(url, debug = false))
+        }
+    }
+
+    @Test
+    fun debugLoginRejectsPublicAndAmbiguousHttpAddresses() {
+        for (host in listOf("172.15.255.255", "172.32.0.1", "192.169.1.2", "8.8.8.8",
+                "192.168.1.2.example.org", "192.168.1.2@host", "user@192.168.1.2",
+                "10.0.0.256", "10.1", "010.0.0.1", "192.168.0.01", "[2001:db8::1]")) {
+            assertFalse(host, EmployeeAccount.credentialTransport("http://$host:8000/", debug = true))
+        }
     }
 }

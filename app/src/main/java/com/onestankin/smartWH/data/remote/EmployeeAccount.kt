@@ -41,7 +41,7 @@ object EmployeeAccount {
         state = context.getSharedPreferences("account_state", Context.MODE_PRIVATE)
         store = AccountSessionStore(context)
         session = store.read()
-        if (session != null && session?.server != ServerConfig.baseUrl) clear()
+        if (session != null && (session?.server != ServerConfig.baseUrl || !serverReady)) clear()
     }
 
     internal val active: EmployeeSession?
@@ -65,12 +65,28 @@ object EmployeeAccount {
     val serverReady: Boolean
         get() = !ServerConfig.isDemo && credentialTransport(ServerConfig.baseUrl, BuildConfig.DEBUG)
 
-    internal fun credentialTransport(address: String, emulatorAllowed: Boolean): Boolean {
+    internal fun credentialTransport(address: String, debug: Boolean): Boolean {
         if (!ServerConfig.isValid(address)) return false
         val uri = URI(address.trim())
-        if (uri.rawUserInfo != null) return false
         return uri.scheme == "https" || uri.host in setOf("localhost", "127.0.0.1", "[::1]") ||
-            (emulatorAllowed && uri.host == "10.0.2.2")
+            (debug && isPrivateIpv4(uri.host))
+    }
+
+    // Local debug builds only. Never resolve hostnames to decide whether to send credentials.
+    private fun isPrivateIpv4(host: String): Boolean {
+        val parts = host.split('.')
+        if (parts.size != 4) return false
+        val octets = parts.map { part ->
+            val value = part.toIntOrNull() ?: return false
+            if (value !in 0..255 || value.toString() != part) return false
+            value
+        }
+        return when (octets[0]) {
+            10 -> true
+            172 -> octets[1] in 16..31
+            192 -> octets[1] == 168
+            else -> false
+        }
     }
 
     @Synchronized

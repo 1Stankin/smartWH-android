@@ -126,7 +126,9 @@ class AccountActivity : AppCompatActivity() {
         binding.form.isVisible = member == null && ready
         binding.identity.isVisible = !ServerConfig.isDemo
         binding.signOut.isVisible = member != null
-        binding.setupHint.isVisible = !ready
+        val localHttp = ready && !EmployeeAccount.credentialTransport(ServerConfig.baseUrl, debug = false)
+        binding.setupHint.setText(if (localHttp) R.string.account_lan_warning else R.string.account_setup_hint)
+        binding.setupHint.isVisible = !ready || localHttp
         binding.configureServer.isVisible = !ready
         binding.identity.text = when {
             member != null && member.expiresAt == null -> getString(R.string.legacy_account, member.name)
